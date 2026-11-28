@@ -33,7 +33,7 @@ public class Usuario {
     @Column(name = "atualizado_em", nullable = false)
     private Instant atualizadoEm;
 
-    protected Usuario() {
+    public Usuario() {
     }
 
     @PrePersist

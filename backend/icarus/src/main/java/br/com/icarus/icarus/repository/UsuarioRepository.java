@@ -22,4 +22,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 
     List<Usuario> findByAtivoTrue();
 
+    long countByPerfilAndAtivoTrue(String perfil);
+
 }
