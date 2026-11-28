@@ -18,6 +18,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
             Integer id
     );
 
+    List<Usuario> findByNomeContainingIgnoreCase(String nome);
+
     List<Usuario> findByAtivoTrue();
 
 }
