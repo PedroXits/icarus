@@ -316,17 +316,22 @@ export default function FlowChart() {
                                     points={getLine(points)}
                                 />
 
-                                {/* pontos da série */}
-                                {points.map((point, index) => (
+                                {/* pontos das linhas contínuas (valores) */}
+                                {!series.dashed && points.map((point, index) => (
                                     <circle
                                         key={index}
-                                        className={`flow-chart-point ${series.color} ${
-                                            series.dashed ? "forecast" : ""
-                                        }`}
+                                        className={`flow-chart-point ${series.color}`}
                                         cx={point.x}
                                         cy={point.y}
                                         r="4.5"
-                                    />
+                                    >
+                                        <title>
+                                            {chartData[index][series.key].toLocaleString("pt-BR", {
+                                                style: "currency",
+                                                currency: "BRL",
+                                            })}
+                                        </title>
+                                    </circle>
                                 ))}
 
                             </g>
