@@ -1,0 +1,147 @@
+/* painel da tabela de lançamentos */
+.financial-launch-table-card {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 100%;
+    min-width: 0;
+    padding: 16px 18px 12px;
+    border: 1.5px solid #E6D6C7;
+    border-radius: 16px;
+    background-color: rgba(255, 252, 247, 0.55);
+}
+
+/* cabeçalho da tabela */
+.financial-launch-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E9DCCE;
+}
+
+/* título e ícone */
+.financial-launch-table-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: #3D0106;
+    font-family: "Besley", serif;
+    font-size: 21px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* pesquisa, filtros e botão */
+.financial-launch-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+    gap: 16px;
+}
+
+/* campo de pesquisa */
+.financial-launch-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 260px;
+    max-width: 360px;
+    height: 48px;
+    padding: 0 16px;
+    border: 1.5px solid #E6D6C7;
+    border-radius: 12px;
+    background-color: rgba(255, 252, 247, 0.8);
+    color: #7A410E;
+}
+
+.financial-launch-search svg {
+    flex-shrink: 0;
+}
+
+/* texto digitado na pesquisa */
+.financial-launch-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #241512;
+    font-family: "Amethysta", serif;
+    font-size: 14px;
+}
+
+.financial-launch-search input::placeholder {
+    color: #948780;
+}
+
+/* botões dos filtros */
+.financial-launch-filter-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 185px;
+    min-height: 48px;
+    padding: 7px 10px;
+    border: 1.5px solid #E6D6C7;
+    border-radius: 12px;
+    background-color: rgba(255, 252, 247, 0.75);
+    color: #7A410E;
+    font-family: "Amethysta", serif;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* largura do filtro de categoria */
+.financial-launch-filter-button.category {
+    min-width: 210px;
+}
+
+/* seta dos filtros */
+.financial-launch-filter-arrow {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* botão de novo lançamento */
+.financial-new-launch-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 205px;
+    min-width: 205px;
+    height: 48px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 12px;
+    background-color: #5A151B;
+    color: #FFFCF7;
+    font-family: "Amethysta", serif;
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.financial-new-launch-button:hover {
+    background-color: #6B1C23;
+}
+
+/* contorno durante a navegação com tab */
+.financial-launch-search:focus-within,
+.financial-launch-filter-button:focus-visible,
+.financial-new-launch-button:focus-visible {
+    outline: 2px solid #E0AE64;
+    outline-offset: 3px;
+}

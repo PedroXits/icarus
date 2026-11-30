@@ -6,6 +6,7 @@ import Header from "../../components/Header";
 import SummaryCards from "../../components/Financial/SummaryCards";
 import FlowChart from "../../components/Financial/FlowChart";
 import ExpenseCategoriesChart from "../../components/Financial/ExpenseCategoriesChart";
+import FinancialTable from "../../components/Financial/FinancialTable";
 
 import "./Financial.css";
 
@@ -169,6 +170,9 @@ export default function Financial() {
                         <FlowChart />
                         <ExpenseCategoriesChart />
                     </div>
+
+                    {/* tabela de lançamentos financeiros */}
+                    <FinancialTable />
 
                 </section>
             </main>
