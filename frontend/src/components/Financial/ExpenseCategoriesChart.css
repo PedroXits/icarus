@@ -1,0 +1,105 @@
+/* painel que contém o gráfico */
+.expense-categories-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 290px;
+    padding: 20px 22px;
+    border: 1.5px solid #E6D6C7;
+    border-radius: 16px;
+    background-color: rgba(255, 252, 247, 0.55);
+}
+
+/* título do painel */
+.expense-categories-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: #3D0106;
+    font-family: "Besley", serif;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+/* gráfico e legenda */
+.expense-categories-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 18px;
+    padding: 27px 8px 5px;
+}
+
+/* gráfico de rosca */
+.expense-categories-donut {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 clamp(130px, 13vw, 175px);
+    width: clamp(130px, 13vw, 175px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    position: relative;
+}
+
+/* centro vazado do gráfico */
+.expense-categories-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 17.5%;
+    border-radius: 50%;
+    background-color: #FAF5EF;
+    color: #3D0106;
+}
+
+/* valor total no centro */
+.expense-categories-center strong {
+    font-family: "Besley", serif;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* identificação do total */
+.expense-categories-center span {
+    font-family: "Amethysta", serif;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+/* legenda */
+.expense-categories-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* cada item da legenda */
+.expense-categories-legend li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* marcadores coloridos da legenda */
+.expense-categories-dot {
+    display: block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+}
+
+/* texto da legenda */
+.expense-categories-label {
+    color: #241512;
+    font-family: "Amethysta", serif;
+    font-size: 17px;
+    white-space: nowrap;
+}

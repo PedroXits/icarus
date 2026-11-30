@@ -138,8 +138,9 @@
 /* organização dos gráficos */
 .financial-charts {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     flex-shrink: 0;
     width: 100%;
     min-height: 290px;
+    gap: 18px;
 }
