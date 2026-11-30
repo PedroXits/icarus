@@ -1,30 +1,151 @@
+import { useState } from "react";
 import { TrendingUp } from "lucide-react";
 
 import "./FlowChart.css";
 
+type ChartView = "realizado" | "previsto" | "comparativo";
+
+type SeriesKey =
+    | "revenueRealized"
+    | "expensesRealized"
+    | "revenueForecast"
+    | "expensesForecast";
+
+type ChartSeries = {
+    key: SeriesKey;
+    label: string;
+    color: "income" | "expenses";
+    dashed?: boolean;
+};
+
+type FlowData = {
+    month: string;
+    revenueRealized: number;
+    expensesRealized: number;
+    revenueForecast: number;
+    expensesForecast: number;
+};
+
 // mock do fluxo financeiro
-const chartData = [
-    { month: "Jun", revenue: 14000, expenses: 5000 },
-    { month: "Jul", revenue: 18000, expenses: 6500 },
-    { month: "Ago", revenue: 15500, expenses: 6000 },
-    { month: "Set", revenue: 23000, expenses: 9500 },
-    { month: "Out", revenue: 21000, expenses: 8000 },
-    { month: "Nov", revenue: 38000, expenses: 8500 },
+const chartData: FlowData[] = [
+    {
+        month: "Jun",
+        revenueRealized: 14000,
+        expensesRealized: 5000,
+        revenueForecast: 16000,
+        expensesForecast: 7000,
+    },
+    {
+        month: "Jul",
+        revenueRealized: 18000,
+        expensesRealized: 6500,
+        revenueForecast: 22500,
+        expensesForecast: 9000,
+    },
+    {
+        month: "Ago",
+        revenueRealized: 15500,
+        expensesRealized: 6000,
+        revenueForecast: 19500,
+        expensesForecast: 9000,
+    },
+    {
+        month: "Set",
+        revenueRealized: 23000,
+        expensesRealized: 9500,
+        revenueForecast: 28000,
+        expensesForecast: 12000,
+    },
+    {
+        month: "Out",
+        revenueRealized: 21000,
+        expensesRealized: 8000,
+        revenueForecast: 33000,
+        expensesForecast: 14000,
+    },
+    {
+        month: "Nov",
+        revenueRealized: 38000,
+        expensesRealized: 8500,
+        revenueForecast: 45000,
+        expensesForecast: 18000,
+    },
 ];
 
 // limites e posições do gráfico
 const chartTop = 30;
 const chartBottom = 190;
-const chartMaxValue = 40000;
+const chartMaxValue = 50000;
 
 // posições horizontais dos meses
 const chartPositions = [90, 196, 302, 408, 514, 620];
 
 // posições e valores das linhas horizontais
-const chartTicks = [4, 3, 2, 1, 0].map((level) => ({
+const chartTicks = [5, 4, 3, 2, 1, 0].map((level) => ({
     value: 10000 * level,
-    y: chartTop + ((4 - level) / 4) * (chartBottom - chartTop),
+    y: chartTop + ((5 - level) / 5) * (chartBottom - chartTop),
 }));
+
+// opções de visualização do gráfico
+const chartViews: { label: string; value: ChartView }[] = [
+    { label: "Realizado", value: "realizado" },
+    { label: "Previsto", value: "previsto" },
+    { label: "Comparativo", value: "comparativo" },
+];
+
+// séries exibidas em cada visualização
+const seriesByView: Record<ChartView, ChartSeries[]> = {
+    realizado: [
+        {
+            key: "revenueRealized",
+            label: "Receitas realizadas",
+            color: "income",
+        },
+        {
+            key: "expensesRealized",
+            label: "Despesas realizadas",
+            color: "expenses",
+        },
+    ],
+
+    previsto: [
+        {
+            key: "revenueForecast",
+            label: "Receitas previstas",
+            color: "income",
+        },
+        {
+            key: "expensesForecast",
+            label: "Despesas previstas",
+            color: "expenses",
+        },
+    ],
+
+    comparativo: [
+        {
+            key: "revenueForecast",
+            label: "Receitas previstas",
+            color: "income",
+            dashed: true,
+        },
+        {
+            key: "revenueRealized",
+            label: "Receitas realizadas",
+            color: "income",
+        },
+        {
+            key: "expensesForecast",
+            label: "Despesas previstas",
+            color: "expenses",
+            dashed: true,
+        },
+        {
+            key: "expensesRealized",
+            label: "Despesas realizadas",
+            color: "expenses",
+        },
+    ],
+};
 
 // converte os valores financeiros em posições verticais
 function getY(value: number) {
@@ -33,35 +154,50 @@ function getY(value: number) {
     );
 }
 
-export default function FlowChart() {
-
-    // pontos das receitas e despesas
-    const revenuePoints = chartData.map((item, index) => ({
+// cria os pontos de cada linha
+function getPoints(key: SeriesKey) {
+    return chartData.map((item, index) => ({
         x: chartPositions[index],
-        y: getY(item.revenue),
+        y: getY(item[key]),
     }));
+}
 
-    const expensePoints = chartData.map((item, index) => ({
-        x: chartPositions[index],
-        y: getY(item.expenses),
-    }));
-
-    // conecta os pontos para formar as linhas do gráfico
-    const revenueLine = revenuePoints
+// conecta os pontos para formar as linhas do gráfico
+function getLine(points: { x: number; y: number }[]) {
+    return points
         .map((point) => `${point.x},${point.y}`)
         .join(" ");
+}
 
-    const expenseLine = expensePoints
-        .map((point) => `${point.x},${point.y}`)
-        .join(" ");
-
-    // cria a área preenchida abaixo da linha de receitas
-    const revenueArea = [
-        `M ${revenuePoints[0].x} ${chartBottom}`,
-        ...revenuePoints.map((point) => `L ${point.x} ${point.y}`),
-        `L ${revenuePoints[revenuePoints.length - 1].x} ${chartBottom}`,
+// cria a área preenchida abaixo da linha
+function getArea(points: { x: number; y: number }[]) {
+    return [
+        `M ${points[0].x} ${chartBottom}`,
+        ...points.map((point) => `L ${point.x} ${point.y}`),
+        `L ${points[points.length - 1].x} ${chartBottom}`,
         "Z",
     ].join(" ");
+}
+
+export default function FlowChart() {
+
+    // visualização selecionada
+    const [selectedView, setSelectedView] =
+        useState<ChartView>("realizado");
+
+    // séries correspondentes à visualização selecionada
+    const visibleSeries = seriesByView[selectedView];
+
+    // encontra a série de receitas para preencher a área do gráfico
+    const revenueSeries = visibleSeries.find(
+        (series) => series.color === "income"
+    );
+
+    const revenuePoints = revenueSeries
+        ? getPoints(revenueSeries.key)
+        : [];
+
+    const showRevenueArea = selectedView !== "comparativo";
 
     return (
         <section className="flow-chart-card">
@@ -74,30 +210,39 @@ export default function FlowChart() {
                     Fluxo financeiro
                 </h2>
 
-                {/* legenda do gráfico */}
-                <div className="flow-chart-legend">
-
-                    <div>
-                        <span className="flow-chart-dot income" />
-                        <span>Receitas</span>
-                    </div>
-
-                    <div>
-                        <span className="flow-chart-dot expenses" />
-                        <span>Despesas</span>
-                    </div>
-
+                {/* botões de visualização */}
+                <div
+                    className="flow-chart-tabs"
+                    role="group"
+                    aria-label="Visualização do fluxo financeiro"
+                >
+                    {chartViews.map((view) => (
+                        <button
+                            key={view.value}
+                            type="button"
+                            className={`flow-chart-tab ${
+                                selectedView === view.value
+                                    ? "active"
+                                    : ""
+                            }`}
+                            aria-pressed={selectedView === view.value}
+                            onClick={() => setSelectedView(view.value)}
+                        >
+                            {view.label}
+                        </button>
+                    ))}
                 </div>
+
             </div>
 
-            {/* gráfico de receitas e despesas */}
+            {/* gráfico */}
             <div className="flow-chart-content">
 
                 <svg
                     className="flow-chart-graphic"
                     viewBox="0 0 660 235"
                     role="img"
-                    aria-label="Gráfico demonstrativo de receitas e despesas entre junho e novembro."
+                    aria-label={`Gráfico de fluxo financeiro na visualização ${selectedView}.`}
                 >
                     <defs>
                         <linearGradient
@@ -148,44 +293,45 @@ export default function FlowChart() {
                     </g>
 
                     {/* área preenchida das receitas */}
-                    <path
-                        className="flow-chart-revenue-area"
-                        d={revenueArea}
-                    />
-
-                    {/* linha das receitas */}
-                    <polyline
-                        className="flow-chart-line income"
-                        points={revenueLine}
-                    />
-
-                    {/* linha das despesas */}
-                    <polyline
-                        className="flow-chart-line expenses"
-                        points={expenseLine}
-                    />
-
-                    {/* pontos das receitas */}
-                    {revenuePoints.map((point, index) => (
-                        <circle
-                            key={`revenue-${index}`}
-                            className="flow-chart-point income"
-                            cx={point.x}
-                            cy={point.y}
-                            r="4.5"
+                    {showRevenueArea && (
+                        <path
+                            className="flow-chart-revenue-area"
+                            d={getArea(revenuePoints)}
                         />
-                    ))}
+                    )}
 
-                    {/* pontos das despesas */}
-                    {expensePoints.map((point, index) => (
-                        <circle
-                            key={`expenses-${index}`}
-                            className="flow-chart-point expenses"
-                            cx={point.x}
-                            cy={point.y}
-                            r="4.5"
-                        />
-                    ))}
+                    {/* linhas e pontos das séries financeiras */}
+                    {visibleSeries.map((series) => {
+
+                        const points = getPoints(series.key);
+
+                        return (
+                            <g key={series.key}>
+
+                                {/* linha da série */}
+                                <polyline
+                                    className={`flow-chart-line ${series.color} ${
+                                        series.dashed ? "forecast" : ""
+                                    }`}
+                                    points={getLine(points)}
+                                />
+
+                                {/* pontos da série */}
+                                {points.map((point, index) => (
+                                    <circle
+                                        key={index}
+                                        className={`flow-chart-point ${series.color} ${
+                                            series.dashed ? "forecast" : ""
+                                        }`}
+                                        cx={point.x}
+                                        cy={point.y}
+                                        r="4.5"
+                                    />
+                                ))}
+
+                            </g>
+                        );
+                    })}
 
                     {/* meses do eixo horizontal */}
                     <g className="flow-chart-month-label">
@@ -201,6 +347,27 @@ export default function FlowChart() {
                     </g>
 
                 </svg>
+
+                {/* legenda dinâmica */}
+                <div className="flow-chart-legend">
+
+                    {visibleSeries.map((series) => (
+                        <div
+                            className="flow-chart-legend-item"
+                            key={series.key}
+                        >
+                            <span
+                                className={`flow-chart-legend-line ${series.color} ${
+                                    series.dashed ? "forecast" : ""
+                                }`}
+                            />
+
+                            <span>{series.label}</span>
+                        </div>
+                    ))}
+
+                </div>
+
             </div>
 
         </section>
