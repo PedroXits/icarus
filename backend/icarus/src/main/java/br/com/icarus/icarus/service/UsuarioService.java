@@ -1,0 +1,218 @@
+
+package br.com.icarus.icarus.service;
+
+import br.com.icarus.icarus.dto.request.UsuarioRequest;
+import br.com.icarus.icarus.dto.response.UsuarioResponse;
+import br.com.icarus.icarus.entity.Usuario;
+import br.com.icarus.icarus.repository.UsuarioRepository;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Locale;
+
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    // CADASTRAR USUÁRIO
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public UsuarioResponse cadastrar(UsuarioRequest request) {
+
+        String email = normalizarEmail(request.email());
+
+        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "E-mail já cadastrado"
+            );
+        }
+
+        if (!List.of("ADMIN", "ASSISTENTE")
+                .contains(request.perfil())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Perfil inválido"
+            );
+        }
+
+        if (request.senha().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A senha excede o limite permitido"
+            );
+        }
+
+        Usuario usuario = new Usuario();
+
+        usuario.setNome(request.nome().trim());
+        usuario.setEmail(email);
+        usuario.setSenhaHash(
+                passwordEncoder.encode(request.senha())
+        );
+        usuario.setPerfil(request.perfil());
+        usuario.setAtivo(true);
+
+        Usuario usuarioSalvo = usuarioRepository.save(usuario);
+
+        return converterParaResponse(usuarioSalvo);
+    }
+
+    // BUSCAR POR ID
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public UsuarioResponse buscarPorId(Integer id) {
+
+        Usuario usuario = buscarEntidadePorId(id);
+
+        return converterParaResponse(usuario);
+    }
+
+    // BUSCAR POR E-MAIL
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public UsuarioResponse buscarPorEmail(String email) {
+
+        String emailNormalizado = normalizarEmail(email);
+
+        Usuario usuario = usuarioRepository
+                .findByEmailIgnoreCase(emailNormalizado)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado"
+                ));
+
+        return converterParaResponse(usuario);
+    }
+
+    // BUSCAR POR NOME
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public List<UsuarioResponse> buscarPorNome(String nome) {
+
+        if (nome == null || nome.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Informe um nome para pesquisa"
+            );
+        }
+
+        return usuarioRepository
+                .findByNomeContainingIgnoreCase(nome.trim())
+                .stream()
+                .map(this::converterParaResponse)
+                .toList();
+    }
+
+    // LISTAR USUÁRIOS ATIVOS
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public List<UsuarioResponse> listarAtivos() {
+
+        return usuarioRepository.findByAtivoTrue()
+                .stream()
+                .map(this::converterParaResponse)
+                .toList();
+    }
+
+    // DESATIVAR USUÁRIO
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public UsuarioResponse desativar(Integer id) {
+
+        Usuario usuario = buscarEntidadePorId(id);
+
+        if (!usuario.isAtivo()) {
+            return converterParaResponse(usuario);
+        }
+
+        Authentication autenticacao =
+                SecurityContextHolder.getContext()
+                        .getAuthentication();
+
+        if (autenticacao != null &&
+                usuario.getEmail().equalsIgnoreCase(
+                        autenticacao.getName())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é permitido desativar sua própria conta"
+            );
+        }
+
+        if ("ADMIN".equals(usuario.getPerfil()) &&
+                usuarioRepository.countByPerfilAndAtivoTrue("ADMIN") <= 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível desativar o último administrador"
+            );
+        }
+
+        usuario.setAtivo(false);
+
+        Usuario usuarioAtualizado =
+                usuarioRepository.save(usuario);
+
+        return converterParaResponse(usuarioAtualizado);
+    }
+
+    // MÉTODOS AUXILIARES
+
+    private Usuario buscarEntidadePorId(Integer id) {
+
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado"
+                ));
+    }
+
+    private String normalizarEmail(String email) {
+
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Informe um e-mail"
+            );
+        }
+
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private UsuarioResponse converterParaResponse(Usuario usuario) {
+
+        return new UsuarioResponse(
+                usuario.getId(),
+                usuario.getNome(),
+                usuario.getEmail(),
+                usuario.getPerfil(),
+                usuario.isAtivo(),
+                usuario.getCriadoEm(),
+                usuario.getAtualizadoEm()
+        );
+    }
+}
