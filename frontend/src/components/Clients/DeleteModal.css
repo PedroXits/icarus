@@ -71,8 +71,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 60px;
-    height: 60px;
+    width: 70px;
+    height: 70px;
     margin-bottom: 15px;
     border-radius: 50%;
     background-color: #F6E6E3;
@@ -83,7 +83,7 @@
     margin: 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 23.5px;
+    font-size: 24px;
     font-weight: 600;
 }
 
@@ -92,7 +92,7 @@
     margin: 10px 0 0;
     color: #756B68;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.7;
 }
 
@@ -140,7 +140,7 @@
 .client-delete-profile span {
     color: #948780;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 /* rodapé */
@@ -163,7 +163,7 @@
     padding: 0 17px;
     border-radius: 9px;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
@@ -179,8 +179,8 @@
 }
 
 .client-delete-confirm {
-    border: 1px solid #A4433C;
-    background-color: #A4433C;
+    border: 1px solid #8a2720;
+    background-color: #8a2720;
     color: #FFFFFF;
 }
 

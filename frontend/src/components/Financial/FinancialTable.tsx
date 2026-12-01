@@ -3,6 +3,7 @@ import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRigh
 
 import NewFinancialLaunchModal, { type FinancialLaunch, type MovementType } from "./NewFinancialLaunchModal";
 import LaunchDetailsModal from "./LaunchDetailsModal";
+import LaunchEditModal from "./LaunchEditModal";
 
 import "./FinancialTable.css";
 
@@ -142,6 +143,9 @@ export default function FinancialTable() {
     const [selectedLaunch, setSelectedLaunch] =
         useState<FinancialLaunch | null>(null);
 
+    const [editingLaunch, setEditingLaunch] =
+        useState<FinancialLaunch | null>(null);
+
     const [openActionMenuId, setOpenActionMenuId] =
         useState<number | null>(null);
 
@@ -260,6 +264,17 @@ export default function FinancialTable() {
 
         setIsNewLaunchModalOpen(false);
         setCurrentPage(1);
+    }
+
+    // atualiza um lançamento existente na tabela
+    function handleUpdateLaunch(updatedLaunch: FinancialLaunch) {
+        setFinancialLaunches((currentLaunches) =>
+            currentLaunches.map((launch) =>
+                launch.id === updatedLaunch.id ? updatedLaunch : launch
+            )
+        );
+
+        setEditingLaunch(null);
     }
 
     const totalPages = Math.max(
@@ -584,7 +599,10 @@ export default function FinancialTable() {
                                                                 type="button"
                                                                 role="menuitem"
                                                                 className="financial-launch-more-option"
-                                                                onClick={() => setOpenActionMenuId(null)}
+                                                                onClick={() => {
+                                                                    setEditingLaunch(launch);
+                                                                    setOpenActionMenuId(null);
+                                                                }}
                                                             >
                                                                 <Pencil size={17} />
 
@@ -715,6 +733,15 @@ export default function FinancialTable() {
                 <LaunchDetailsModal
                     launch={selectedLaunch}
                     onClose={() => setSelectedLaunch(null)}
+                />
+            )}
+
+            {/* modal para editar lançamento */}
+            {editingLaunch && (
+                <LaunchEditModal
+                    launch={editingLaunch}
+                    onClose={() => setEditingLaunch(null)}
+                    onSave={handleUpdateLaunch}
                 />
             )}
 

@@ -45,7 +45,7 @@
     margin: 6px 0 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 600;
 }
 
@@ -114,7 +114,7 @@
 .client-edit-profile span {
     color: #948780;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 /* seções do form */
@@ -146,9 +146,9 @@
 }
 
 .client-edit-field label {
-    color: #756B68;
+    color: #948780;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .client-edit-field input,
@@ -162,7 +162,7 @@
     background-color: rgba(255, 252, 247, 0.75);
     color: #3D0106;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     transition: border-color 0.2s ease;
 }
 
@@ -221,7 +221,7 @@
     background-color: rgba(255, 252, 247, 0.75);
     color: #5F514B;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -263,7 +263,7 @@
 .client-edit-readonly-grid span {
     color: #756B68;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .client-edit-readonly-grid strong {
@@ -287,7 +287,7 @@
     padding: 0 19px;
     border-radius: 9px;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
