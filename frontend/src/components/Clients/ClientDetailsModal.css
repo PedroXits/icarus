@@ -45,7 +45,7 @@
     margin: 6px 0 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 600;
 }
 
@@ -116,7 +116,7 @@
 .client-details-name span {
     color: #948780;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 /* situação do cliente (ativo ou inativo) */
@@ -128,7 +128,7 @@
     padding: 7px 11px;
     border-radius: 20px;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -152,7 +152,7 @@
     margin: 0 0 12px;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 600;
 }
 
@@ -178,7 +178,7 @@
 .client-detail-item > span {
     color: #948780;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .client-detail-item div {
@@ -196,7 +196,7 @@
 .client-detail-item strong {
     color: #3D0106;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     overflow-wrap: anywhere;
 }
@@ -221,7 +221,7 @@
     margin: 0;
     color: #5F514B;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.7;
 }
 
@@ -241,7 +241,7 @@
     background-color: #5A151B;
     color: #FAF5EF;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
     transition: background-color 0.2s ease;
 }

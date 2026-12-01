@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRight, Eye, MoreVertical, Check } from "lucide-react";
 
 import NewFinancialLaunchModal, { type FinancialLaunch, type MovementType } from "./NewFinancialLaunchModal";
+import LaunchDetailsModal from "./LaunchDetailsModal";
 
 import "./FinancialTable.css";
 
@@ -137,6 +138,9 @@ export default function FinancialTable() {
     const [isCategoryFilterOpen, setIsCategoryFilterOpen] = useState(false);
 
     const [isNewLaunchModalOpen, setIsNewLaunchModalOpen] = useState(false);
+
+    const [selectedLaunch, setSelectedLaunch] =
+    useState<FinancialLaunch | null>(null);
 
     const typeFilterRef = useRef<HTMLDivElement>(null);
 
@@ -533,6 +537,7 @@ export default function FinancialTable() {
                                                     type="button"
                                                     title="Visualizar lançamento"
                                                     aria-label={`Visualizar lançamento: ${launch.description}`}
+                                                    onClick={() => setSelectedLaunch(launch)}
                                                 >
                                                     <Eye size={18} />
                                                 </button>
@@ -635,6 +640,14 @@ export default function FinancialTable() {
                 <NewFinancialLaunchModal
                     onClose={() => setIsNewLaunchModalOpen(false)}
                     onSave={handleCreateLaunch}
+                />
+            )}
+
+            {/* modal para visualizar lançamento */}
+            {selectedLaunch && (
+                <LaunchDetailsModal
+                    launch={selectedLaunch}
+                    onClose={() => setSelectedLaunch(null)}
                 />
             )}
 

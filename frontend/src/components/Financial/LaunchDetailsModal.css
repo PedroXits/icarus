@@ -1,0 +1,254 @@
+
+/* fundo escurecido atrás do modal */
+.launch-details-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(36, 21, 18, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+/* estrutura principal */
+.launch-details-modal {
+    width: 100%;
+    max-width: 580px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 25px;
+    border: 1.5px solid #E6D6C7;
+    border-radius: 18px;
+    background-color: #FFFCF7;
+    box-shadow: 0 12px 35px rgba(61, 1, 6, 0.18);
+}
+
+/* cabeçalho */
+.launch-details-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #E9DCCE;
+}
+
+.launch-details-header span {
+    color: #965B1B;
+    font-family: "Amethysta", serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.launch-details-header h2 {
+    margin: 6px 0 0;
+    color: #3D0106;
+    font-family: "Besley", serif;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.launch-details-header p {
+    margin: 10px 0 0;
+    color: #A18B70;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* botão de fechar */
+.launch-details-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: #F4E8DA;
+    color: #7A410E;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.launch-details-close:hover {
+    background-color: #EBD9C6;
+}
+
+/* identificação do lançamento */
+.launch-details-summary {
+    margin-top: 21px;
+}
+
+.launch-details-label {
+    color: #948780;
+    font-family: "Amethysta", serif;
+    font-size: 12px;
+    letter-spacing: 0.8px;
+}
+
+.launch-details-summary h3 {
+    margin: 6px 0 12px;
+    color: #3D0106;
+    font-family: "Besley", serif;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* etiquetas de tipo e situação */
+.launch-details-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.launch-details-type,
+.launch-details-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 75px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-family: "Amethysta", serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* tipo de movimentação */
+.launch-details-type.entry {
+    background-color: #E5F0E2;
+    color: #347A43;
+}
+
+.launch-details-type.expense {
+    background-color: #F6E6E3;
+    color: #A4433C;
+}
+
+/* situação do lançamento */
+.launch-details-status.pending {
+    background-color: #FAEBD6;
+    color: #A87535;
+}
+
+.launch-details-status.partial {
+    background-color: #E9EDF7;
+    color: #49628C;
+}
+
+.launch-details-status.paid {
+    background-color: #E5F0E2;
+    color: #347A43;
+}
+
+.launch-details-status.cancelled {
+    background-color: #F6E6E3;
+    color: #A4433C;
+}
+
+/* valor previsto */
+.launch-details-value {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 21px;
+    padding: 17px 18px;
+    border-radius: 12px;
+    background-color: #FAF5EF;
+}
+
+.launch-details-value span {
+    color: #756B68;
+    font-family: "Amethysta", serif;
+    font-size: 12px;
+    letter-spacing: 0.8px;
+}
+
+.launch-details-value strong {
+    color: #3D0106;
+    font-family: "Besley", serif;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* informações em duas colunas */
+.launch-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+    margin-top: 24px;
+}
+
+.launch-details-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.launch-details-field span,
+.launch-details-contract span {
+    color: #948780;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+}
+
+.launch-details-field strong {
+    color: #3D0106;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+/* contratação relacionada */
+.launch-details-contract {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 23px;
+    padding-top: 18px;
+    border-top: 1px solid #E9DCCE;
+}
+
+.launch-details-contract strong {
+    color: #3D0106;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* rodapé */
+.launch-details-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+    padding-top: 17px;
+    border-top: 1px solid #E9DCCE;
+}
+
+/* botão fechar */
+.launch-details-close-button {
+    min-height: 40px;
+    padding: 0 22px;
+    border: 1px solid #5A151B;
+    border-radius: 9px;
+    background-color: #5A151B;
+    color: #FAF5EF;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.launch-details-close-button:hover {
+    background-color: #6B1C23;
+}
