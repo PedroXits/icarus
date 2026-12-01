@@ -180,6 +180,59 @@
     color: #965B1B;
 }
 
+/* filtro todas as categorias */
+.financial-launch-category-filter {
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* caixinha com opções de categoria */
+.financial-launch-category-filter-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 20;
+    width: 210px;
+    padding: 6px;
+    border: 1px solid #E6D6C7;
+    border-radius: 10px;
+    background-color: #FFFCF7;
+    box-shadow: 0 6px 20px rgba(61, 1, 6, 0.12);
+}
+
+/* cada opção do menu */
+.financial-launch-category-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #241512;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.financial-launch-category-option:hover {
+    background-color: #F4E8DA;
+}
+
+/* opção selecionada */
+.financial-launch-category-option.selected {
+    color: #3D0106;
+    font-weight: 600;
+}
+
+.financial-launch-category-option.selected svg {
+    color: #965B1B;
+}
+
 /* botão de novo lançamento */
 .financial-new-launch-button {
     display: flex;
