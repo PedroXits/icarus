@@ -5,6 +5,7 @@ import NewFinancialLaunchModal, { type FinancialLaunch, type MovementType } from
 import LaunchDetailsModal from "./LaunchDetailsModal";
 import LaunchEditModal from "./LaunchEditModal";
 import RegisterPaymentModal, { type RegisterPaymentData } from "./RegisterPaymentModal";
+import CancelLaunchModal from "./CancelLaunchModal";
 
 import "./FinancialTable.css";
 
@@ -152,6 +153,9 @@ export default function FinancialTable() {
         useState<FinancialLaunch | null>(null);
 
     const [paymentLaunch, setPaymentLaunch] =
+        useState<FinancialLaunch | null>(null);
+
+    const [cancelLaunch, setCancelLaunch] =
         useState<FinancialLaunch | null>(null);
 
     const [registeredPayments, setRegisteredPayments] =
@@ -334,6 +338,29 @@ export default function FinancialTable() {
         }
 
         setPaymentLaunch(null);
+    }
+
+    // cancela um lançamento pendente ou parcial na tabela
+    function handleCancelLaunch() {
+        if (!cancelLaunch) {
+            return;
+        }
+
+        setFinancialLaunches((currentLaunches) =>
+            currentLaunches.map((launch) => {
+                if (launch.id !== cancelLaunch.id) {
+                    return launch;
+                }
+
+                if (launch.status !== "pending" && launch.status !== "partial") {
+                    return launch;
+                }
+
+                return { ...launch, status: "cancelled" };
+            })
+        );
+
+        setCancelLaunch(null);
     }
 
     const totalPages = Math.max(
@@ -688,16 +715,21 @@ export default function FinancialTable() {
                                                                 </button>
                                                             )}
 
-                                                            <button
-                                                                type="button"
-                                                                role="menuitem"
-                                                                className="financial-launch-more-option cancel"
-                                                                onClick={() => setOpenActionMenuId(null)}
-                                                            >
-                                                                <X size={18} />
+                                                            {(launch.status === "pending" || launch.status === "partial") && (
+                                                                <button
+                                                                    type="button"
+                                                                    role="menuitem"
+                                                                    className="financial-launch-more-option cancel"
+                                                                    onClick={() => {
+                                                                        setCancelLaunch(launch);
+                                                                        setOpenActionMenuId(null);
+                                                                    }}
+                                                                >
+                                                                    <X size={18} />
 
-                                                                <span>Cancelar lançamento</span>
-                                                            </button>
+                                                                    <span>Cancelar lançamento</span>
+                                                                </button>
+                                                            )}
 
                                                         </div>
                                                     )}
@@ -819,6 +851,15 @@ export default function FinancialTable() {
                     launch={paymentLaunch}
                     onClose={() => setPaymentLaunch(null)}
                     onSave={handleRegisterPayment}
+                />
+            )}
+
+            {/* modal para confirmar o cancelamento do lançamento */}
+            {cancelLaunch && (
+                <CancelLaunchModal
+                    launch={cancelLaunch}
+                    onClose={() => setCancelLaunch(null)}
+                    onConfirm={handleCancelLaunch}
                 />
             )}
 

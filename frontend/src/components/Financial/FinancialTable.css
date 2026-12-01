@@ -340,7 +340,7 @@
 /* descrição do lançamento */
 .financial-launch-description {
     color: #3D0106;
-    font-weight: 600;
+    font-weight: 400;
 }
 
 /* origem ou destino */
@@ -357,7 +357,7 @@
     padding: 7px 11px;
     border-radius: 20px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 400;
 }
 
 .financial-launch-type.entry {
@@ -385,7 +385,7 @@
     padding: 7px 11px;
     border-radius: 20px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 400;
 }
 
 .financial-launch-status.pending {
