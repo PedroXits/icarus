@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChartNoAxesColumn, TrendingUp, TrendingDown, Equal, ChevronDown, Check } from "lucide-react";
 
 import "./FinancialSummary.css";
@@ -48,6 +48,25 @@ export default function FinancialSummary() {
 
     const [isPeriodOpen, setIsPeriodOpen] = useState(false);
 
+    const periodWrapperRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (
+                periodWrapperRef.current &&
+                !periodWrapperRef.current.contains(event.target as Node)
+            ) {
+                setIsPeriodOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+
     const currentData = financialPeriods[selectedPeriod];
 
     const financialItems = [
@@ -83,7 +102,7 @@ export default function FinancialSummary() {
                 </h2>
 
                 {/* filtro de período */}
-                <div className="financial-period-wrapper">
+                <div className="financial-period-wrapper" ref={periodWrapperRef}>
 
                     <button
                         type="button"
@@ -134,7 +153,7 @@ export default function FinancialSummary() {
 
                 {financialItems.map((item) => {
                     const Icon = item.icon;
-                    
+
                     return (
                         <div className="financial-item" key={item.title}
                         >
