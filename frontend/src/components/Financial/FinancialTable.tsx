@@ -4,10 +4,15 @@ import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRigh
 import NewFinancialLaunchModal, { type FinancialLaunch, type MovementType } from "./NewFinancialLaunchModal";
 import LaunchDetailsModal from "./LaunchDetailsModal";
 import LaunchEditModal from "./LaunchEditModal";
+import RegisterPaymentModal, { type RegisterPaymentData } from "./RegisterPaymentModal";
 
 import "./FinancialTable.css";
 
 type MovementTypeFilter = "all" | MovementType;
+
+type RegisteredPayment = RegisterPaymentData & {
+    launchId: number;
+};
 
 // mock dos lançamentos financeiros
 const initialFinancialLaunches: FinancialLaunch[] = [
@@ -29,7 +34,7 @@ const initialFinancialLaunches: FinancialLaunch[] = [
         originDestination: "Imobiliária",
         type: "saida",
         plannedAmount: 1800,
-        status: "paid",
+        status: "pending",
     },
     {
         id: 3,
@@ -145,6 +150,12 @@ export default function FinancialTable() {
 
     const [editingLaunch, setEditingLaunch] =
         useState<FinancialLaunch | null>(null);
+
+    const [paymentLaunch, setPaymentLaunch] =
+        useState<FinancialLaunch | null>(null);
+
+    const [registeredPayments, setRegisteredPayments] =
+        useState<RegisteredPayment[]>([]);
 
     const [openActionMenuId, setOpenActionMenuId] =
         useState<number | null>(null);
@@ -275,6 +286,54 @@ export default function FinancialTable() {
         );
 
         setEditingLaunch(null);
+    }
+
+    // registra um pagamento ou recebimento do lançamento
+    function handleRegisterPayment(payment: RegisterPaymentData) {
+        if (!paymentLaunch) {
+            return;
+        }
+
+        const newPayment: RegisteredPayment = {
+            ...payment,
+            launchId: paymentLaunch.id,
+        };
+
+        const updatedPayments = [...registeredPayments, newPayment];
+
+        setRegisteredPayments(updatedPayments);
+
+        // calcula os pagamentos registrados
+        const launchPayments = updatedPayments.filter(
+            (registeredPayment) => registeredPayment.launchId === paymentLaunch.id
+        );
+
+        const totalRegistered = launchPayments.reduce(
+            (total, registeredPayment) => total + registeredPayment.value,
+            0
+        );
+
+        const alreadyHadRegisteredPayment = registeredPayments.some(
+            (registeredPayment) => registeredPayment.launchId === paymentLaunch.id
+        );
+
+        // atualiza a situação quando o histórico de pagamentos é conhecido
+        if (paymentLaunch.status === "pending" || alreadyHadRegisteredPayment) {
+            const updatedStatus =
+                totalRegistered >= paymentLaunch.plannedAmount
+                    ? "paid"
+                    : "partial";
+
+            setFinancialLaunches((currentLaunches) =>
+                currentLaunches.map((launch) =>
+                    launch.id === paymentLaunch.id
+                        ? { ...launch, status: updatedStatus }
+                        : launch
+                )
+            );
+        }
+
+        setPaymentLaunch(null);
     }
 
     const totalPages = Math.max(
@@ -609,16 +668,25 @@ export default function FinancialTable() {
                                                                 <span>Editar lançamento</span>
                                                             </button>
 
-                                                            <button
-                                                                type="button"
-                                                                role="menuitem"
-                                                                className="financial-launch-more-option"
-                                                                onClick={() => setOpenActionMenuId(null)}
-                                                            >
-                                                                <WalletCards size={17} />
+                                                            {launch.status !== "paid" && launch.status !== "cancelled" && (
+                                                                <button
+                                                                    type="button"
+                                                                    role="menuitem"
+                                                                    className="financial-launch-more-option"
+                                                                    onClick={() => {
+                                                                        setPaymentLaunch(launch);
+                                                                        setOpenActionMenuId(null);
+                                                                    }}
+                                                                >
+                                                                    <WalletCards size={17} />
 
-                                                                <span>Registrar pagamento</span>
-                                                            </button>
+                                                                    <span>
+                                                                        {launch.type === "entrada"
+                                                                            ? "Registrar recebimento"
+                                                                            : "Registrar pagamento"}
+                                                                    </span>
+                                                                </button>
+                                                            )}
 
                                                             <button
                                                                 type="button"
@@ -742,6 +810,15 @@ export default function FinancialTable() {
                     launch={editingLaunch}
                     onClose={() => setEditingLaunch(null)}
                     onSave={handleUpdateLaunch}
+                />
+            )}
+
+            {/* modal para registrar pagamento ou recebimento */}
+            {paymentLaunch && (
+                <RegisterPaymentModal
+                    launch={paymentLaunch}
+                    onClose={() => setPaymentLaunch(null)}
+                    onSave={handleRegisterPayment}
                 />
             )}
 
