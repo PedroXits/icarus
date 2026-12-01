@@ -5,6 +5,7 @@
     flex-shrink: 0;
     width: 100%;
     min-width: 0;
+    min-height: 390px;
     padding: 16px 18px 12px;
     border: 1.5px solid #E6D6C7;
     border-radius: 16px;
@@ -54,7 +55,7 @@
     flex: 1;
     min-width: 260px;
     max-width: 360px;
-    height: 48px;
+    height: 42px;
     padding: 0 16px;
     border: 1.5px solid #E6D6C7;
     border-radius: 12px;
@@ -89,7 +90,7 @@
     align-items: center;
     gap: 8px;
     min-width: 185px;
-    min-height: 48px;
+    min-height: 42px;
     padding: 7px 10px;
     border: 1.5px solid #E6D6C7;
     border-radius: 12px;
@@ -102,12 +103,15 @@
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* largura do filtro de categoria */
+.financial-launch-filter-button:hover {
+    background-color: #F4E8DA;
+    border-color: #DCC8B5;
+}
+
 .financial-launch-filter-button.category {
     min-width: 210px;
 }
 
-/* seta dos filtros */
 .financial-launch-filter-arrow {
     margin-left: auto;
     flex-shrink: 0;
@@ -121,7 +125,7 @@
     gap: 10px;
     width: 205px;
     min-width: 205px;
-    height: 48px;
+    height: 42px;
     padding: 0 20px;
     border: none;
     border-radius: 12px;
@@ -144,4 +148,187 @@
 .financial-new-launch-button:focus-visible {
     outline: 2px solid #E0AE64;
     outline-offset: 3px;
+}
+
+/* área da tabela */
+.financial-launch-table-wrapper {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+/* estrutura da tabela */
+.financial-launch-table {
+    width: 100%;
+    min-width: 1100px;
+    margin-top: 11px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+/* cabeçalho das colunas */
+.financial-launch-table thead th {
+    padding: 14px 12px;
+    background-color: #F4E8DA;
+    color: #3D0106;
+    font-family: "Besley", serif;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.financial-launch-table thead th:first-child {
+    padding-left: 16px;
+    border-radius: 9px 0 0 9px;
+}
+
+.financial-launch-table thead th:last-child {
+    border-radius: 0 9px 9px 0;
+    text-align: center;
+}
+
+/* linhas dos lançamentos */
+.financial-launch-table tbody td {
+    padding: 14px 14px;
+    border-bottom: 1px solid #EEE5DC;
+    color: #241512;
+    font-family: "Amethysta", serif;
+    font-size: 14px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.financial-launch-table tbody td:first-child {
+    padding-left: 16px;
+}
+
+.financial-launch-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.financial-launch-table tbody tr:hover {
+    background-color: rgba(244, 232, 218, 0.35);
+}
+
+.financial-launch-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* data prevista */
+.financial-launch-date {
+    color: #5F514B;
+}
+
+/* descrição do lançamento */
+.financial-launch-description {
+    color: #3D0106;
+    font-weight: 600;
+}
+
+/* origem ou destino */
+.financial-launch-origin {
+    color: #5F514B;
+}
+
+/* tipo de movimentação */
+.financial-launch-type {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.financial-launch-type.entry {
+    background-color: #E5F0E2;
+    color: #347A43;
+}
+
+.financial-launch-type.expense {
+    background-color: #F6E6E3;
+    color: #A4433C;
+}
+
+/* valor previsto */
+.financial-launch-value {
+    color: #241512;
+    white-space: nowrap;
+}
+
+/* situação do lançamento */
+.financial-launch-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 75px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.financial-launch-status.pending {
+    background-color: #FAEBD6;
+    color: #A87535;
+}
+
+.financial-launch-status.partial {
+    background-color: #E9EDF7;
+    color: #49628C;
+}
+
+.financial-launch-status.paid {
+    background-color: #E5F0E2;
+    color: #347A43;
+}
+
+.financial-launch-status.cancelled {
+    background-color: #F6E6E3;
+    color: #A4433C;
+}
+
+/* ações da tabela */
+.financial-launch-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.financial-launch-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #7A410E;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.financial-launch-actions button:hover {
+    background-color: #F4E8DA;
+}
+
+.financial-launch-actions button:focus-visible {
+    outline: 2px solid #E0AE64;
+    outline-offset: 2px;
+}
+
+/* mensagem quando não encontra lançamentos */
+.financial-launch-empty-state {
+    height: 110px;
+    color: #8C817B !important;
+    text-align: center;
+    font-size: 16px !important;
 }
