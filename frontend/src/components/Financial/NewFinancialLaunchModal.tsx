@@ -1,5 +1,5 @@
-import { useEffect, useState, type SubmitEvent } from "react";
-import { X, ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { X, ChevronDown, Check } from "lucide-react";
 
 import "./NewFinancialLaunchModal.css";
 
@@ -37,6 +37,12 @@ interface NewFinancialLaunchModalProps {
     onSave: (newLaunch: Omit<FinancialLaunch, "id">) => void;
 }
 
+// mock categorias
+const MOCK_CATEGORIES: Record<MovementType, string[]> = {
+    entrada: ["Honorários"],
+    saida: ["Aluguel"],
+};
+
 export default function NewFinancialLaunchModal({
     onClose,
     onSave,
@@ -54,27 +60,61 @@ export default function NewFinancialLaunchModal({
     });
 
     const [categoryError, setCategoryError] = useState(false);
+    const [isCategoryOpen, setIsCategoryOpen] = useState(false);
 
-    // fecha o modal ao pressionar a tecla esc
+    const categoryDropdownRef = useRef<HTMLDivElement>(null);
+
+    // categorias tipo de movimentação
+    const availableCategories = MOCK_CATEGORIES[formData.type];
+
+    // fecha o modal e o menu de categorias
     useEffect(() => {
         function handleEscape(event: KeyboardEvent) {
             if (event.key === "Escape") {
+                if (isCategoryOpen) {
+                    setIsCategoryOpen(false);
+                    return;
+                }
+
                 onClose();
             }
         }
 
+        function handleClickOutside(event: MouseEvent) {
+            if (
+                categoryDropdownRef.current &&
+                !categoryDropdownRef.current.contains(event.target as Node)
+            ) {
+                setIsCategoryOpen(false);
+            }
+        }
+
         window.addEventListener("keydown", handleEscape);
+        document.addEventListener("mousedown", handleClickOutside);
 
         return () => {
             window.removeEventListener("keydown", handleEscape);
+            document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [onClose]);
+    }, [onClose, isCategoryOpen]);
 
     // atualiza os campos do form
     function handleChange(
         field: keyof NewFinancialLaunchData,
         value: string
     ) {
+        if (field === "type") {
+            setFormData((current) => ({
+                ...current,
+                type: value as MovementType,
+                category: "",
+            }));
+
+            setIsCategoryOpen(false);
+            setCategoryError(false);
+            return;
+        }
+
         setFormData((current) => ({
             ...current,
             [field]: value,
@@ -95,14 +135,12 @@ export default function NewFinancialLaunchModal({
             return;
         }
 
-        const formattedDate = formData.date;
-
         onSave({
             type: formData.type,
             category: formData.category,
             relatedContract: formData.relatedContract,
             plannedAmount: Number(formData.plannedAmount),
-            date: formattedDate,
+            date: formData.date,
             originDestination: formData.originDestination.trim(),
             installmentNumber: formData.installmentNumber,
             description: formData.description.trim(),
@@ -209,21 +247,78 @@ export default function NewFinancialLaunchModal({
                         <div className="financial-create-field">
                             <label>Categoria</label>
 
-                            <button
-                                type="button"
-                                className={`financial-create-select ${
-                                    categoryError ? "invalid" : ""
-                                }`}
-                                aria-label="Selecionar categoria"
-                                aria-haspopup="listbox"
-                                aria-expanded="false"
+                            <div
+                                className="financial-create-category-wrapper"
+                                ref={categoryDropdownRef}
                             >
-                                <span className="placeholder">
-                                    Selecione uma categoria
-                                </span>
+                                <button
+                                    type="button"
+                                    className={`financial-create-select ${
+                                        categoryError ? "invalid" : ""
+                                    }`}
+                                    aria-label="Selecionar categoria"
+                                    aria-haspopup="listbox"
+                                    aria-expanded={isCategoryOpen}
+                                    onClick={() =>
+                                        setIsCategoryOpen((current) => !current)
+                                    }
+                                >
+                                    <span
+                                        className={
+                                            formData.category
+                                                ? "value"
+                                                : "placeholder"
+                                        }
+                                    >
+                                        {formData.category ||
+                                            "Selecione uma categoria"}
+                                    </span>
 
-                                <ChevronDown size={18} />
-                            </button>
+                                    <ChevronDown
+                                        size={18}
+                                        className={
+                                            isCategoryOpen ? "rotated" : ""
+                                        }
+                                    />
+                                </button>
+
+                                {isCategoryOpen && (
+                                    <div
+                                        className="financial-create-category-menu"
+                                        role="listbox"
+                                        aria-label="Categorias disponíveis"
+                                    >
+                                        {availableCategories.map((category) => (
+                                            <button
+                                                key={category}
+                                                type="button"
+                                                role="option"
+                                                aria-selected={
+                                                    formData.category === category
+                                                }
+                                                className={`financial-create-category-option ${
+                                                    formData.category === category
+                                                        ? "selected"
+                                                        : ""
+                                                }`}
+                                                onClick={() => {
+                                                    handleChange(
+                                                        "category",
+                                                        category
+                                                    );
+                                                    setIsCategoryOpen(false);
+                                                }}
+                                            >
+                                                <span>{category}</span>
+
+                                                {formData.category === category && (
+                                                    <Check size={16} />
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
 
                             {categoryError && (
                                 <span className="financial-create-error">

@@ -252,11 +252,6 @@
     padding-left: 39px;
 }
 
-/* descrição do lançamento */
-.financial-create-section .financial-create-field textarea {
-    min-height: 85px;
-}
-
 /* rodapé do formulário */
 .financial-create-footer {
     display: flex;
@@ -298,4 +293,81 @@
 
 .financial-create-save:hover {
     background-color: #6B1C23;
+}
+
+/* menu de seleção de categorias */
+.financial-create-category-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.financial-create-category-wrapper .financial-create-select {
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.financial-create-category-wrapper .financial-create-select:hover {
+    background-color: #F4E8DA;
+    border-color: #DCC8B5;
+}
+
+.financial-create-category-wrapper .financial-create-select .value {
+    overflow: hidden;
+    color: #3D0106;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.financial-create-category-wrapper .financial-create-select svg {
+    transition: transform 0.2s ease;
+}
+
+.financial-create-category-wrapper .financial-create-select svg.rotated {
+    transform: rotate(180deg);
+}
+
+.financial-create-category-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 20;
+    width: 210px;
+    padding: 6px;
+    border: 1px solid #E6D6C7;
+    border-radius: 10px;
+    background-color: #FFFCF7;
+    box-shadow: 0 6px 20px rgba(61, 1, 6, 0.12);
+}
+
+/* cada opção do menu */
+.financial-create-category-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #241512;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.financial-create-category-option:hover {
+    background-color: #F4E8DA;
+}
+
+/* opção selecionada */
+.financial-create-category-option.selected {
+    color: #3D0106;
+    font-weight: 600;
+}
+
+.financial-create-category-option.selected svg {
+    color: #965B1B;
 }
