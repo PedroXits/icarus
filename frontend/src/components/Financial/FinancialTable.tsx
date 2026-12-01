@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Clock3, Search, Plus, ListFilter, ChevronDown, Eye, MoreVertical } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRight, Eye, MoreVertical } from "lucide-react";
 
 import "./FinancialTable.css";
 
@@ -40,7 +40,60 @@ const financialLaunches: FinancialLaunch[] = [
         plannedAmount: 1800,
         status: "paid",
     },
+    {
+        id: 3,
+        date: "15/03/2026",
+        description: "Honorários de consulta",
+        category: "Honorários",
+        originDestination: "Carla Souza",
+        type: "entrada",
+        plannedAmount: 1500,
+        status: "partial",
+    },
+    {
+        id: 4,
+        date: "20/03/2026",
+        description: "Honorários contratuais",
+        category: "Honorários",
+        originDestination: "Lucas Ferreira",
+        type: "entrada",
+        plannedAmount: 1800,
+        status: "paid",
+    },
+    {
+        id: 5,
+        date: "02/04/2026",
+        description: "Honorários contratuais",
+        category: "Honorários",
+        originDestination: "Luísa Almeida",
+        type: "entrada",
+        plannedAmount: 3200,
+        status: "pending",
+    },
+    {
+        id: 6,
+        date: "10/04/2026",
+        description: "Honorários de consulta",
+        category: "Honorários",
+        originDestination: "Elouise Brandão",
+        type: "entrada",
+        plannedAmount: 1200,
+        status: "paid",
+    },
+    {
+        id: 7,
+        date: "12/04/2026",
+        description: "Honorários contratuais",
+        category: "Honorários",
+        originDestination: "Robson Alves",
+        type: "entrada",
+        plannedAmount: 2000,
+        status: "pending",
+    },
 ];
+
+// quantidade de lançamentos exibidos por página
+const ITEMS_PER_PAGE = 5;
 
 // opções de situação
 const statusLabels: Record<LaunchStatus, string> = {
@@ -70,6 +123,8 @@ export default function FinancialTable() {
 
     const [searchTerm, setSearchTerm] = useState("");
 
+    const [currentPage, setCurrentPage] = useState(1);
+
     const normalizedSearch = normalizeText(searchTerm);
 
     const filteredLaunches = financialLaunches.filter((launch) => {
@@ -82,6 +137,30 @@ export default function FinancialTable() {
 
         return matchesSearch;
     });
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm]);
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filteredLaunches.length / ITEMS_PER_PAGE)
+    );
+
+    const firstIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+
+    const currentLaunches = filteredLaunches.slice(
+        firstIndex,
+        firstIndex + ITEMS_PER_PAGE
+    );
+
+    const firstItem =
+        filteredLaunches.length === 0 ? 0 : firstIndex + 1;
+
+    const lastItem = Math.min(
+        currentPage * ITEMS_PER_PAGE,
+        filteredLaunches.length
+    );
 
     return (
         <section className="financial-launch-table-card">
@@ -173,8 +252,8 @@ export default function FinancialTable() {
                     </thead>
 
                     <tbody>
-                        {filteredLaunches.length > 0 ? (
-                            filteredLaunches.map((launch) => (
+                        {currentLaunches.length > 0 ? (
+                            currentLaunches.map((launch) => (
                                 <tr key={launch.id}>
 
                                     {/* data prevista */}
@@ -274,6 +353,68 @@ export default function FinancialTable() {
                     </tbody>
 
                 </table>
+            </div>
+
+            {/* rodapé da tabela e paginação */}
+            <div className="financial-launch-table-footer">
+
+                <span className="financial-launch-table-showing">
+                    Mostrando {firstItem}–{lastItem} de{" "}
+                    {filteredLaunches.length} lançamentos
+                </span>
+
+                {filteredLaunches.length > 0 && (
+                    <div className="financial-launch-pagination">
+
+                        <button
+                            type="button"
+                            className="financial-launch-page-arrow"
+                            onClick={() =>
+                                setCurrentPage((page) => Math.max(1, page - 1))
+                            }
+                            disabled={currentPage === 1}
+                            aria-label="Página anterior"
+                        >
+                            <ChevronLeft size={17} />
+                        </button>
+
+                        {/* números das páginas */}
+                        {Array.from(
+                            { length: totalPages },
+                            (_, index) => index + 1
+                        ).map((page) => (
+                            <button
+                                key={page}
+                                type="button"
+                                className={`financial-launch-page-number ${
+                                    currentPage === page ? "active" : ""
+                                }`}
+                                onClick={() => setCurrentPage(page)}
+                                aria-current={
+                                    currentPage === page ? "page" : undefined
+                                }
+                            >
+                                {page}
+                            </button>
+                        ))}
+
+                        <button
+                            type="button"
+                            className="financial-launch-page-arrow"
+                            onClick={() =>
+                                setCurrentPage((page) =>
+                                    Math.min(totalPages, page + 1)
+                                )
+                            }
+                            disabled={currentPage === totalPages}
+                            aria-label="Próxima página"
+                        >
+                            <ChevronRight size={17} />
+                        </button>
+
+                    </div>
+                )}
+
             </div>
 
         </section>
