@@ -7,7 +7,7 @@ const expenseCategories = [
     {
         title: "Custas processuais",
         value: 2835,
-        color: "#3D0106",
+        color: "#5A151B",
     },
     {
         title: "Honorários externos",

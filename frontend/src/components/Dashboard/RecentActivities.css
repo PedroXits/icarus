@@ -27,7 +27,7 @@
     margin: 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 600;
 }
 
@@ -41,7 +41,7 @@
     background: transparent;
     color: #7A410E;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     white-space: nowrap;
     cursor: pointer;
 }
@@ -92,7 +92,7 @@
     margin: 0;
     color: #241512;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
 }
 
@@ -100,7 +100,7 @@
 .activity-date {
     color: #73716F;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 15px;
     white-space: nowrap;
 }
 
@@ -142,6 +142,6 @@
     margin: 0;
     color: #73716F;
     font-family: "Amethysta", serif;
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.6;
 }

@@ -107,12 +107,12 @@ export default function Financial() {
                                 aria-haspopup="menu"
                                 aria-expanded={isPeriodOpen}
                             >
-                                <CalendarDays size={17} />
+                                <CalendarDays size={18} />
 
                                 <span>{selectedPeriodLabel}</span>
 
                                 <ChevronDown
-                                    size={16}
+                                    size={17}
                                     className={
                                         isPeriodOpen
                                             ? "financial-month-arrow-open"

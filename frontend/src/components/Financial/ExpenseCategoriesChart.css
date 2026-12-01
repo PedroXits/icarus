@@ -17,7 +17,7 @@
     margin: 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 600;
 }
 
@@ -66,7 +66,7 @@
 /* identificação do total */
 .expense-categories-center span {
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
     margin-bottom: 4px;
 }
 
@@ -100,6 +100,6 @@
 .expense-categories-label {
     color: #241512;
     font-family: "Amethysta", serif;
-    font-size: 17px;
+    font-size: 15px;
     white-space: nowrap;
 }

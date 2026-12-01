@@ -17,7 +17,7 @@
     margin: 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 600;
 }
 
@@ -40,7 +40,7 @@
     aspect-ratio: 1;
     border-radius: 50%;
     background: conic-gradient(
-        #3D0106 0% 50%,
+        #5A151B 0% 50%,
         #D9A653 50% 80%,
         #F0DEC7 80% 100%
     );
@@ -100,7 +100,7 @@
 }
 
 .cases-chart-dot.in-progress {
-    background-color: #3D0106;
+    background-color: #5A151B;
 }
 
 .cases-chart-dot.waiting {

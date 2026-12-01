@@ -77,11 +77,15 @@
     background: transparent;
     color: #241512;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .financial-launch-search input::placeholder {
     color: #948780;
+}
+
+.financial-launch-search:focus-within {
+    border-color: #C8974B;
 }
 
 /* botões dos filtros */
@@ -97,7 +101,7 @@
     background-color: rgba(255, 252, 247, 0.75);
     color: #7A410E;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -132,7 +136,7 @@
     background-color: #5A151B;
     color: #FFFCF7;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -143,7 +147,6 @@
 }
 
 /* contorno durante a navegação com tab */
-.financial-launch-search:focus-within,
 .financial-launch-filter-button:focus-visible,
 .financial-new-launch-button:focus-visible {
     outline: 2px solid #E0AE64;
@@ -196,7 +199,7 @@
     border-bottom: 1px solid #EEE5DC;
     color: #241512;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     vertical-align: middle;
     white-space: nowrap;
 }
@@ -349,7 +352,7 @@
 .financial-launch-table-showing {
     color: #756B68;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 /* paginação */
@@ -373,7 +376,7 @@
     background-color: rgba(255, 252, 247, 0.75);
     color: #3D0106;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }

@@ -26,7 +26,7 @@
     margin: 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 600;
 }
 
@@ -37,7 +37,7 @@
     background-color: #F4E8DA;
     color: #7A410E;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 /* área da tabela */
@@ -65,7 +65,7 @@
     background-color: #F4E8DA;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     white-space: nowrap;
 }
@@ -87,7 +87,7 @@
     color: #241512;
     font-family: "Amethysta", serif;
     font-size: 12px;
-    vertical-align: middle;
+    vertical-align: middle; 
 }
 
 .client-table tbody td:first-child {
@@ -120,8 +120,8 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     background-color: #F0E3D5;
     color: #3D0106;
@@ -140,14 +140,14 @@
 
 .client-name-info strong {
     color: #3D0106;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .client-name-info span {
     color: #948780;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 /* contato */
@@ -171,14 +171,14 @@
 
 .client-contact-cell span {
     color: #5F514B;
-    font-size: 13px;
+    font-size: 15px;
     white-space: nowrap;
 }
 
 /* processos */
 .client-process-count {
     color: #5F514B;
-    font-size: 13px;
+    font-size: 15px;
     white-space: nowrap;
 }
 
@@ -191,7 +191,7 @@
     min-width: 76px;
     padding: 7px 11px;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -271,7 +271,7 @@
 .client-table-showing {
     color: #756B68;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 /* paginação */
@@ -295,7 +295,7 @@
     background-color: rgba(255, 252, 247, 0.75);
     color: #3D0106;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 15px;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }

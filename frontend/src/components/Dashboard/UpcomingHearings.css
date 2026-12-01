@@ -28,7 +28,7 @@
     margin: 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 600;
 }
 
@@ -37,20 +37,15 @@
     display: flex;
     align-items: center;
     gap: 7px;
-
     padding: 5px 0;
     margin-left: auto;
-
     border: none;
     background: transparent;
-
     color: #7A410E;
     font-family: "Amethysta", serif;
-    font-size: 14px;
-
+    font-size: 15px;
     white-space: nowrap;
     cursor: pointer;
-
     transition: color 0.2s ease;
 }
 
@@ -90,7 +85,7 @@
 /* número do dia */
 .hearing-date strong {
     font-family: "Besley", serif;
-    font-size: 23px;
+    font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
 }
@@ -98,7 +93,7 @@
 /* mês */
 .hearing-date span {
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 /* informações da audiência */
@@ -111,7 +106,7 @@
     margin: 0;
     color: #241512;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
 }
 
@@ -120,7 +115,7 @@
     margin: 4px 0 0;
     color: #73716F;
     font-family: "Amethysta", serif;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 /* notificação toast (canto inferior direito) */
@@ -164,6 +159,6 @@
     margin: 0;
     color: #73716F;
     font-family: "Amethysta", serif;
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.6;
 }

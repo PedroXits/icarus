@@ -29,7 +29,7 @@
     margin: 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 600;
 }
 
@@ -57,7 +57,7 @@
     background-color: #FFFCF7;
     color: #3D0106;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease;
@@ -69,7 +69,7 @@
 
 /* opção selecionada */
 .flow-chart-tab.active {
-    background-color: #3D0106;
+    background-color: #5A151B;
     color: #FFFCF7;
 }
 
@@ -109,7 +109,7 @@
 .flow-chart-axis-label {
     fill: #756B68;
     font-family: "Amethysta", serif;
-    font-size: 11px;
+    font-size: 13px;
     text-anchor: end;
 }
 
@@ -117,7 +117,7 @@
 .flow-chart-month-label {
     fill: #756B68;
     font-family: "Amethysta", serif;
-    font-size: 12px;
+    font-size: 14px;
     text-anchor: middle;
 }
 
@@ -183,7 +183,7 @@
     gap: 9px;
     color: #241512;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
 }
 
