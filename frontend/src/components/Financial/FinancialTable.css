@@ -271,7 +271,6 @@
     min-height: 0;
     width: 100%;
     overflow-x: auto;
-    overflow-y: visible;
 }
 
 /* estrutura da tabela */
@@ -572,4 +571,10 @@
 .financial-launch-page-arrow:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+/* menu da última linha abre para cima */
+.financial-launch-table tbody tr:last-child .financial-launch-more-menu {
+    top: auto;
+    bottom: calc(100% + 8px);
 }

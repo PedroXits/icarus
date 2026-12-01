@@ -168,6 +168,8 @@ export default function FinancialTable() {
 
     const categoryFilterRef = useRef<HTMLDivElement>(null);
 
+    const actionMenuRef = useRef<HTMLDivElement>(null);
+
     // opções de filtro por categoria
     const categoryOptions = [
         { value: "all", label: "Todas as categorias" },
@@ -257,6 +259,19 @@ export default function FinancialTable() {
     useEffect(() => {
         setCurrentPage(1);
     }, [searchTerm, typeFilter, categoryFilter]);
+
+    // ajusta a rolagem para deixar as opções do menu visíveis ao abri-lo
+    useEffect(() => {
+        if (openActionMenuId === null) {
+            return;
+        }
+
+        actionMenuRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+            inline: "nearest",
+        });
+    }, [openActionMenuId]);
 
     // cadastra um novo lançamento na tabela
     function handleCreateLaunch(newLaunch: Omit<FinancialLaunch, "id">) {
@@ -679,6 +694,7 @@ export default function FinancialTable() {
                                                         <div
                                                             className="financial-launch-more-menu"
                                                             role="menu"
+                                                            ref={actionMenuRef}
                                                         >
 
                                                             <button
