@@ -1,4 +1,5 @@
-import { Bell, ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, Clock3 } from "lucide-react";
 
 import "./Header.css";
 
@@ -16,6 +17,19 @@ export default function Header({
     userName = "Larissa Mendes",
     userRole = "Advogada",
 }: HeaderProps) {
+
+    const [showNotificationToast, setShowNotificationToast] = useState(false);
+
+    // faz a notificação desaparecer após 4 segundos
+    useEffect(() => {
+        if (!showNotificationToast) return;
+
+        const timeoutId = window.setTimeout(() => {
+            setShowNotificationToast(false);
+        }, 4000);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [showNotificationToast]);
 
     // iniciais com base no nome exibido no perfil
     const initials = userName
@@ -37,14 +51,16 @@ export default function Header({
                 {/* notificações e perfil*/}
                 <div className="header-actions">
 
-                {/* botão visual de notificações */}
-                <div
+                {/* botão de notificações */}
+                <button
+                    type="button"
                     className="header-notifications"
                     aria-label="Notificações"
+                    onClick={() => setShowNotificationToast(true)}
                 >
                     <Bell size={25} strokeWidth={1.8} />
                     <span className="notification-dot"></span>
-                </div>
+                </button>
 
                 <div className="header-divider"></div>
 
@@ -59,9 +75,29 @@ export default function Header({
                         <span>{userRole}</span>
                     </div>
 
-                    <ChevronDown size={22} />
                 </div>
             </div>
+
+            {/* notificação temporária */}
+            {showNotificationToast && (
+                <div className="header-toast" role="status" aria-live="polite">
+
+                    <Clock3
+                        size={25}
+                        className="header-toast-icon"
+                    />
+
+                    <div>
+                        <strong>Notificações</strong>
+
+                        <p>
+                            Essa função estará disponível futuramente.
+                        </p>
+                    </div>
+
+                </div>
+            )}
+
         </header>
     );
 }

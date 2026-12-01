@@ -118,7 +118,7 @@
     font-size: 15px;
 }
 
-/* notificação toast (canto inferior direito) */
+/* notificação temporária (canto inferior direito) */
 .agenda-toast {
     position: fixed;
     right: 25px;
@@ -135,7 +135,7 @@
     border-radius: 12px;
     background-color: #FFFCF7;
     box-shadow: 0 6px 24px rgba(61, 1, 6, 0.14);
-    animation: toast-enter 0.25s ease-out;
+    animation: agenda-toast-enter 0.25s ease-out;
 }
 
 /* ícone da notificação */
@@ -161,4 +161,17 @@
     font-family: "Amethysta", serif;
     font-size: 15px;
     line-height: 1.6;
+}
+
+/* animação de entrada */
+@keyframes agenda-toast-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
-import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRight, Eye, MoreVertical } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRight, Eye, MoreVertical, Check } from "lucide-react";
 
 import "./FinancialTable.css";
 
 type MovementType = "entrada" | "saida";
+
+type MovementTypeFilter = "all" | MovementType;
 
 type LaunchStatus = "pending" | "partial" | "paid" | "cancelled";
 
@@ -17,6 +19,16 @@ type FinancialLaunch = {
     plannedAmount: number;
     status: LaunchStatus;
 };
+
+// opções de filtro por tipo de movimentação
+const typeOptions: {
+    value: MovementTypeFilter;
+    label: string;
+}[] = [
+    { value: "all", label: "Todos os tipos" },
+    { value: "entrada", label: "Entradas" },
+    { value: "saida", label: "Saídas" },
+];
 
 // mock dos lançamentos financeiros
 const financialLaunches: FinancialLaunch[] = [
@@ -92,6 +104,20 @@ const financialLaunches: FinancialLaunch[] = [
     },
 ];
 
+// opções de filtro por categoria
+const categoryOptions: {
+    value: string;
+    label: string;
+}[] = [
+    { value: "all", label: "Todas as categorias" },
+    ...Array.from(
+        new Set(financialLaunches.map((launch) => launch.category))
+    ).map((category) => ({
+        value: category,
+        label: category,
+    })),
+];
+
 // quantidade de lançamentos exibidos por página
 const ITEMS_PER_PAGE = 5;
 
@@ -125,6 +151,27 @@ export default function FinancialTable() {
 
     const [currentPage, setCurrentPage] = useState(1);
 
+    const [typeFilter, setTypeFilter] =
+        useState<MovementTypeFilter>("all");
+
+    const [isTypeFilterOpen, setIsTypeFilterOpen] = useState(false);
+
+    const [categoryFilter, setCategoryFilter] = useState("all");
+
+    const [isCategoryFilterOpen, setIsCategoryFilterOpen] = useState(false);
+
+    const typeFilterRef = useRef<HTMLDivElement>(null);
+
+    const categoryFilterRef = useRef<HTMLDivElement>(null);
+
+    const selectedType = typeOptions.find(
+        (option) => option.value === typeFilter
+    )?.label ?? "Todos os tipos";
+
+    const selectedCategory = categoryOptions.find(
+        (option) => option.value === categoryFilter
+    )?.label ?? "Todas as categorias";
+
     const normalizedSearch = normalizeText(searchTerm);
 
     const filteredLaunches = financialLaunches.filter((launch) => {
@@ -135,12 +182,58 @@ export default function FinancialTable() {
             normalizeText(launch.category).includes(normalizedSearch) ||
             normalizeText(launch.originDestination).includes(normalizedSearch);
 
-        return matchesSearch;
+        // verifica se o lançamento corresponde ao tipo selecionado
+        const matchesType =
+            typeFilter === "all" ||
+            launch.type === typeFilter;
+
+        // verifica se o lançamento corresponde à categoria selecionada
+        const matchesCategory =
+            categoryFilter === "all" ||
+            launch.category === categoryFilter;
+
+        return matchesSearch && matchesType && matchesCategory;
     });
+
+    // fecha os menus ao clicar fora deles ou pressionar esc
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            const target = event.target as Node;
+
+            if (
+                typeFilterRef.current &&
+                !typeFilterRef.current.contains(target)
+            ) {
+                setIsTypeFilterOpen(false);
+            }
+
+            if (
+                categoryFilterRef.current &&
+                !categoryFilterRef.current.contains(target)
+            ) {
+                setIsCategoryFilterOpen(false);
+            }
+        }
+
+        function handleEscape(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setIsTypeFilterOpen(false);
+                setIsCategoryFilterOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleEscape);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleEscape);
+        };
+    }, []);
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm]);
+    }, [searchTerm, typeFilter, categoryFilter]);
 
     const totalPages = Math.max(
         1,
@@ -192,34 +285,138 @@ export default function FinancialTable() {
                     </div>
 
                     {/* filtro de tipo */}
-                    <button
-                        type="button"
-                        className="financial-launch-filter-button"
+                    <div
+                        className="financial-launch-type-filter"
+                        ref={typeFilterRef}
                     >
-                        <ListFilter size={18} strokeWidth={1.8} />
 
-                        <span>Todos os tipos</span>
+                        {/* botão que abre a caixinha do menu */}
+                        <button
+                            type="button"
+                            className="financial-launch-filter-button"
+                            onClick={() => {
+                                setIsTypeFilterOpen((current) => !current);
+                                setIsCategoryFilterOpen(false);
+                            }}
+                            aria-haspopup="menu"
+                            aria-expanded={isTypeFilterOpen}
+                        >
+                            <ListFilter size={18} strokeWidth={1.8} />
 
-                        <ChevronDown
-                            className="financial-launch-filter-arrow"
-                            size={17}
-                        />
-                    </button>
+                            <span>{selectedType}</span>
+
+                            <ChevronDown
+                                className={`financial-launch-filter-arrow ${
+                                    isTypeFilterOpen ? "open" : ""
+                                }`}
+                                size={17}
+                            />
+                        </button>
+
+                        {/* opções do filtro */}
+                        {isTypeFilterOpen && (
+                            <div
+                                className="financial-launch-type-filter-menu"
+                                role="menu"
+                            >
+
+                                {typeOptions.map((option) => {
+                                    const isSelected =
+                                        typeFilter === option.value;
+
+                                    return (
+                                        <button
+                                            key={option.value}
+                                            type="button"
+                                            role="menuitemradio"
+                                            aria-checked={isSelected}
+                                            className={`financial-launch-type-option ${
+                                                isSelected ? "selected" : ""
+                                            }`}
+                                            onClick={() => {
+                                                setTypeFilter(option.value);
+                                                setIsTypeFilterOpen(false);
+                                            }}
+                                        >
+                                            <span>{option.label}</span>
+
+                                            {isSelected && (
+                                                <Check size={16} />
+                                            )}
+                                        </button>
+                                    );
+                                })}
+
+                            </div>
+                        )}
+                    </div>
 
                     {/* filtro de categoria */}
-                    <button
-                        type="button"
-                        className="financial-launch-filter-button category"
+                    <div
+                        className="financial-launch-category-filter"
+                        ref={categoryFilterRef}
                     >
-                        <ListFilter size={18} strokeWidth={1.8} />
 
-                        <span>Todas as categorias</span>
+                        {/* botão que abre a caixinha do menu */}
+                        <button
+                            type="button"
+                            className="financial-launch-filter-button category"
+                            onClick={() => {
+                                setIsCategoryFilterOpen((current) => !current);
+                                setIsTypeFilterOpen(false);
+                            }}
+                            aria-haspopup="menu"
+                            aria-expanded={isCategoryFilterOpen}
+                        >
+                            <ListFilter size={18} strokeWidth={1.8} />
 
-                        <ChevronDown
-                            className="financial-launch-filter-arrow"
-                            size={17}
-                        />
-                    </button>
+                            <span>{selectedCategory}</span>
+
+                            <ChevronDown
+                                className={`financial-launch-filter-arrow ${
+                                    isCategoryFilterOpen ? "open" : ""
+                                }`}
+                                size={17}
+                            />
+                        </button>
+
+                        {/* opções do filtro */}
+                        {isCategoryFilterOpen && (
+                            <div
+                                className="financial-launch-category-filter-menu"
+                                role="menu"
+                            >
+
+                                {categoryOptions.map((option) => {
+                                    const isSelected =
+                                        categoryFilter === option.value;
+
+                                    return (
+                                        <button
+                                            key={option.value}
+                                            type="button"
+                                            role="menuitemradio"
+                                            aria-checked={isSelected}
+                                            className={`financial-launch-category-option ${
+                                                isSelected ? "selected" : ""
+                                            }`}
+                                            onClick={() => {
+                                                setCategoryFilter(option.value);
+                                                setIsCategoryFilterOpen(false);
+                                            }}
+                                        >
+                                            <span>{option.label}</span>
+
+                                            {isSelected && (
+                                                <Check size={16} />
+                                            )}
+                                        </button>
+                                    );
+                                })}
+
+                            </div>
+                        )}
+                    </div>
 
                     {/* botão de novo lançamento */}
                     <button
