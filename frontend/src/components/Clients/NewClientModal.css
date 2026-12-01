@@ -45,7 +45,7 @@
     margin: 6px 0 0;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 600;
 }
 
@@ -78,7 +78,7 @@
     margin: 0 0 12px;
     color: #3D0106;
     font-family: "Besley", serif;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
 }
 
@@ -100,7 +100,7 @@
 .client-create-field label {
     color: #756B68;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .client-create-field input,
@@ -173,7 +173,7 @@
     background-color: rgba(255, 252, 247, 0.75);
     color: #5F514B;
     font-family: "Amethysta", serif;
-    font-size: 13px;
+    font-size: 14px;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }

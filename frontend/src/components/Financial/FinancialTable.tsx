@@ -1,37 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRight, Eye, MoreVertical, Check } from "lucide-react";
 
-import "./FinancialTable.css";
+import NewFinancialLaunchModal, { type FinancialLaunch, type MovementType } from "./NewFinancialLaunchModal";
 
-type MovementType = "entrada" | "saida";
+import "./FinancialTable.css";
 
 type MovementTypeFilter = "all" | MovementType;
 
-type LaunchStatus = "pending" | "partial" | "paid" | "cancelled";
-
-type FinancialLaunch = {
-    id: number;
-    date: string;
-    description: string;
-    category: string;
-    originDestination: string;
-    type: MovementType;
-    plannedAmount: number;
-    status: LaunchStatus;
-};
-
-// opções de filtro por tipo de movimentação
-const typeOptions: {
-    value: MovementTypeFilter;
-    label: string;
-}[] = [
-    { value: "all", label: "Todos os tipos" },
-    { value: "entrada", label: "Entradas" },
-    { value: "saida", label: "Saídas" },
-];
-
 // mock dos lançamentos financeiros
-const financialLaunches: FinancialLaunch[] = [
+const initialFinancialLaunches: FinancialLaunch[] = [
     {
         id: 1,
         date: "10/02/2026",
@@ -104,25 +81,21 @@ const financialLaunches: FinancialLaunch[] = [
     },
 ];
 
-// opções de filtro por categoria
-const categoryOptions: {
-    value: string;
+// opções de filtro por tipo de movimentação
+const typeOptions: {
+    value: MovementTypeFilter;
     label: string;
 }[] = [
-    { value: "all", label: "Todas as categorias" },
-    ...Array.from(
-        new Set(financialLaunches.map((launch) => launch.category))
-    ).map((category) => ({
-        value: category,
-        label: category,
-    })),
+    { value: "all", label: "Todos os tipos" },
+    { value: "entrada", label: "Entradas" },
+    { value: "saida", label: "Saídas" },
 ];
 
 // quantidade de lançamentos exibidos por página
 const ITEMS_PER_PAGE = 5;
 
 // opções de situação
-const statusLabels: Record<LaunchStatus, string> = {
+const statusLabels: Record<FinancialLaunch["status"], string> = {
     pending: "Pendente",
     partial: "Parcial",
     paid: "Pago",
@@ -147,6 +120,9 @@ function normalizeText(value: string) {
 
 export default function FinancialTable() {
 
+    const [financialLaunches, setFinancialLaunches] =
+        useState<FinancialLaunch[]>(initialFinancialLaunches);
+
     const [searchTerm, setSearchTerm] = useState("");
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -160,9 +136,22 @@ export default function FinancialTable() {
 
     const [isCategoryFilterOpen, setIsCategoryFilterOpen] = useState(false);
 
+    const [isNewLaunchModalOpen, setIsNewLaunchModalOpen] = useState(false);
+
     const typeFilterRef = useRef<HTMLDivElement>(null);
 
     const categoryFilterRef = useRef<HTMLDivElement>(null);
+
+    // opções de filtro por categoria
+    const categoryOptions = [
+        { value: "all", label: "Todas as categorias" },
+        ...Array.from(
+            new Set(financialLaunches.map((launch) => launch.category))
+        ).map((category) => ({
+            value: category,
+            label: category,
+        })),
+    ];
 
     const selectedType = typeOptions.find(
         (option) => option.value === typeFilter
@@ -235,6 +224,29 @@ export default function FinancialTable() {
         setCurrentPage(1);
     }, [searchTerm, typeFilter, categoryFilter]);
 
+    // cadastra um novo lançamento na tabela
+    function handleCreateLaunch(newLaunch: Omit<FinancialLaunch, "id">) {
+
+        // gera um ID para o novo lançamento
+        setFinancialLaunches((currentLaunches) => {
+            const nextId = currentLaunches.reduce(
+                (highestId, launch) => Math.max(highestId, launch.id),
+                0
+            ) + 1;
+
+            return [
+                {
+                    ...newLaunch,
+                    id: nextId,
+                },
+                ...currentLaunches,
+            ];
+        });
+
+        setIsNewLaunchModalOpen(false);
+        setCurrentPage(1);
+    }
+
     const totalPages = Math.max(
         1,
         Math.ceil(filteredLaunches.length / ITEMS_PER_PAGE)
@@ -256,364 +268,376 @@ export default function FinancialTable() {
     );
 
     return (
-        <section className="financial-launch-table-card">
+        <>
+            <section className="financial-launch-table-card">
 
-            {/* cabeçalho da tabela */}
-            <div className="financial-launch-table-header">
+                {/* cabeçalho da tabela */}
+                <div className="financial-launch-table-header">
 
-                <h2>
-                    <Clock3 size={24} strokeWidth={1.8} />
-                    Lançamentos
-                </h2>
+                    <h2>
+                        <Clock3 size={24} strokeWidth={1.8} />
+                        Lançamentos
+                    </h2>
 
-                {/* pesquisa, filtros e botão de novo lançamento */}
-                <div className="financial-launch-toolbar">
+                    {/* pesquisa, filtros e botão de novo lançamento */}
+                    <div className="financial-launch-toolbar">
 
-                    {/* campo de pesquisa */}
-                    <div className="financial-launch-search">
-                        <Search size={19} strokeWidth={1.6} />
+                        {/* campo de pesquisa */}
+                        <div className="financial-launch-search">
+                            <Search size={19} strokeWidth={1.6} />
 
-                        <input
-                            type="search"
-                            placeholder="Buscar por descrição, categoria ou cliente..."
-                            value={searchTerm}
-                            onChange={(event) =>
-                                setSearchTerm(event.target.value)
-                            }
-                            aria-label="Buscar lançamentos"
-                        />
-                    </div>
+                            <input
+                                type="search"
+                                placeholder="Buscar por descrição, categoria ou cliente..."
+                                value={searchTerm}
+                                onChange={(event) =>
+                                    setSearchTerm(event.target.value)
+                                }
+                                aria-label="Buscar lançamentos"
+                            />
+                        </div>
 
-                    {/* filtro de tipo */}
-                    <div
-                        className="financial-launch-type-filter"
-                        ref={typeFilterRef}
-                    >
+                        {/* filtro de tipo */}
+                        <div
+                            className="financial-launch-type-filter"
+                            ref={typeFilterRef}
+                        >
 
-                        {/* botão que abre a caixinha do menu */}
+                            {/* botão que abre a caixinha do menu */}
+                            <button
+                                type="button"
+                                className="financial-launch-filter-button"
+                                onClick={() => {
+                                    setIsTypeFilterOpen((current) => !current);
+                                    setIsCategoryFilterOpen(false);
+                                }}
+                                aria-haspopup="menu"
+                                aria-expanded={isTypeFilterOpen}
+                            >
+                                <ListFilter size={18} strokeWidth={1.8} />
+
+                                <span>{selectedType}</span>
+
+                                <ChevronDown
+                                    className={`financial-launch-filter-arrow ${
+                                        isTypeFilterOpen ? "open" : ""
+                                    }`}
+                                    size={17}
+                                />
+                            </button>
+
+                            {/* opções do filtro */}
+                            {isTypeFilterOpen && (
+                                <div
+                                    className="financial-launch-type-filter-menu"
+                                    role="menu"
+                                >
+
+                                    {typeOptions.map((option) => {
+                                        const isSelected =
+                                            typeFilter === option.value;
+
+                                        return (
+                                            <button
+                                                key={option.value}
+                                                type="button"
+                                                role="menuitemradio"
+                                                aria-checked={isSelected}
+                                                className={`financial-launch-type-option ${
+                                                    isSelected ? "selected" : ""
+                                                }`}
+                                                onClick={() => {
+                                                    setTypeFilter(option.value);
+                                                    setIsTypeFilterOpen(false);
+                                                }}
+                                            >
+                                                <span>{option.label}</span>
+
+                                                {isSelected && (
+                                                    <Check size={16} />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+
+                                </div>
+                            )}
+                        </div>
+
+                        {/* filtro de categoria */}
+                        <div
+                            className="financial-launch-category-filter"
+                            ref={categoryFilterRef}
+                        >
+
+                            {/* botão que abre a caixinha do menu */}
+                            <button
+                                type="button"
+                                className="financial-launch-filter-button category"
+                                onClick={() => {
+                                    setIsCategoryFilterOpen((current) => !current);
+                                    setIsTypeFilterOpen(false);
+                                }}
+                                aria-haspopup="menu"
+                                aria-expanded={isCategoryFilterOpen}
+                            >
+                                <ListFilter size={18} strokeWidth={1.8} />
+
+                                <span>{selectedCategory}</span>
+
+                                <ChevronDown
+                                    className={`financial-launch-filter-arrow ${
+                                        isCategoryFilterOpen ? "open" : ""
+                                    }`}
+                                    size={17}
+                                />
+                            </button>
+
+                            {/* opções do filtro */}
+                            {isCategoryFilterOpen && (
+                                <div
+                                    className="financial-launch-category-filter-menu"
+                                    role="menu"
+                                >
+
+                                    {categoryOptions.map((option) => {
+                                        const isSelected =
+                                            categoryFilter === option.value;
+
+                                        return (
+                                            <button
+                                                key={option.value}
+                                                type="button"
+                                                role="menuitemradio"
+                                                aria-checked={isSelected}
+                                                className={`financial-launch-category-option ${
+                                                    isSelected ? "selected" : ""
+                                                }`}
+                                                onClick={() => {
+                                                    setCategoryFilter(option.value);
+                                                    setIsCategoryFilterOpen(false);
+                                                }}
+                                            >
+                                                <span>{option.label}</span>
+
+                                                {isSelected && (
+                                                    <Check size={16} />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+
+                                </div>
+                            )}
+                        </div>
+
+                        {/* botão de novo lançamento */}
                         <button
                             type="button"
-                            className="financial-launch-filter-button"
-                            onClick={() => {
-                                setIsTypeFilterOpen((current) => !current);
-                                setIsCategoryFilterOpen(false);
-                            }}
-                            aria-haspopup="menu"
-                            aria-expanded={isTypeFilterOpen}
+                            className="financial-new-launch-button"
+                            onClick={() => setIsNewLaunchModalOpen(true)}
                         >
-                            <ListFilter size={18} strokeWidth={1.8} />
-
-                            <span>{selectedType}</span>
-
-                            <ChevronDown
-                                className={`financial-launch-filter-arrow ${
-                                    isTypeFilterOpen ? "open" : ""
-                                }`}
-                                size={17}
-                            />
+                            <Plus size={20} strokeWidth={2} />
+                            Novo lançamento
                         </button>
 
-                        {/* opções do filtro */}
-                        {isTypeFilterOpen && (
-                            <div
-                                className="financial-launch-type-filter-menu"
-                                role="menu"
-                            >
-
-                                {typeOptions.map((option) => {
-                                    const isSelected =
-                                        typeFilter === option.value;
-
-                                    return (
-                                        <button
-                                            key={option.value}
-                                            type="button"
-                                            role="menuitemradio"
-                                            aria-checked={isSelected}
-                                            className={`financial-launch-type-option ${
-                                                isSelected ? "selected" : ""
-                                            }`}
-                                            onClick={() => {
-                                                setTypeFilter(option.value);
-                                                setIsTypeFilterOpen(false);
-                                            }}
-                                        >
-                                            <span>{option.label}</span>
-
-                                            {isSelected && (
-                                                <Check size={16} />
-                                            )}
-                                        </button>
-                                    );
-                                })}
-
-                            </div>
-                        )}
                     </div>
+                </div>
 
-                    {/* filtro de categoria */}
-                    <div
-                        className="financial-launch-category-filter"
-                        ref={categoryFilterRef}
-                    >
+                {/* tabela de lançamentos */}
+                <div className="financial-launch-table-wrapper">
 
-                        {/* botão que abre a caixinha do menu */}
-                        <button
-                            type="button"
-                            className="financial-launch-filter-button category"
-                            onClick={() => {
-                                setIsCategoryFilterOpen((current) => !current);
-                                setIsTypeFilterOpen(false);
-                            }}
-                            aria-haspopup="menu"
-                            aria-expanded={isCategoryFilterOpen}
-                        >
-                            <ListFilter size={18} strokeWidth={1.8} />
+                    <table className="financial-launch-table">
 
-                            <span>{selectedCategory}</span>
+                        <thead>
+                            <tr>
+                                <th>Data prevista</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Origem/Destino</th>
+                                <th>Tipo</th>
+                                <th>Valor previsto</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
 
-                            <ChevronDown
-                                className={`financial-launch-filter-arrow ${
-                                    isCategoryFilterOpen ? "open" : ""
-                                }`}
-                                size={17}
-                            />
-                        </button>
+                        <tbody>
+                            {currentLaunches.length > 0 ? (
+                                currentLaunches.map((launch) => (
+                                    <tr key={launch.id}>
 
-                        {/* opções do filtro */}
-                        {isCategoryFilterOpen && (
-                            <div
-                                className="financial-launch-category-filter-menu"
-                                role="menu"
+                                        {/* data prevista */}
+                                        <td>
+                                            <span className="financial-launch-date">
+                                                {launch.date}
+                                            </span>
+                                        </td>
+
+                                        {/* descrição */}
+                                        <td>
+                                            <span className="financial-launch-description">
+                                                {launch.description}
+                                            </span>
+                                        </td>
+
+                                        {/* categoria */}
+                                        <td>
+                                            <span>{launch.category}</span>
+                                        </td>
+
+                                        {/* origem ou destino */}
+                                        <td>
+                                            <span className="financial-launch-origin">
+                                                {launch.originDestination}
+                                            </span>
+                                        </td>
+
+                                        {/* tipo de movimentação */}
+                                        <td>
+                                            <span
+                                                className={`financial-launch-type ${
+                                                    launch.type === "entrada"
+                                                        ? "entry"
+                                                        : "expense"
+                                                }`}
+                                            >
+                                                {launch.type === "entrada"
+                                                    ? "Entrada"
+                                                    : "Saída"}
+                                            </span>
+                                        </td>
+
+                                        {/* valor previsto */}
+                                        <td>
+                                            <span className="financial-launch-value">
+                                                {formatCurrency(launch.plannedAmount)}
+                                            </span>
+                                        </td>
+
+                                        {/* situação do lançamento */}
+                                        <td>
+                                            <span
+                                                className={`financial-launch-status ${launch.status}`}
+                                            >
+                                                {statusLabels[launch.status]}
+                                            </span>
+                                        </td>
+
+                                        {/* ações */}
+                                        <td>
+                                            <div className="financial-launch-actions">
+
+                                                {/* botão para visualizar lançamento */}
+                                                <button
+                                                    type="button"
+                                                    title="Visualizar lançamento"
+                                                    aria-label={`Visualizar lançamento: ${launch.description}`}
+                                                >
+                                                    <Eye size={18} />
+                                                </button>
+
+                                                {/* botão de mais ações */}
+                                                <button
+                                                    type="button"
+                                                    title="Mais ações"
+                                                    aria-label={`Mais ações para ${launch.description}`}
+                                                >
+                                                    <MoreVertical size={19} />
+                                                </button>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td
+                                        colSpan={8}
+                                        className="financial-launch-empty-state"
+                                    >
+                                        Nenhum lançamento encontrado.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                {/* rodapé da tabela e paginação */}
+                <div className="financial-launch-table-footer">
+
+                    <span className="financial-launch-table-showing">
+                        Mostrando {firstItem}–{lastItem} de{" "}
+                        {filteredLaunches.length} lançamentos
+                    </span>
+
+                    {filteredLaunches.length > 0 && (
+                        <div className="financial-launch-pagination">
+
+                            <button
+                                type="button"
+                                className="financial-launch-page-arrow"
+                                onClick={() =>
+                                    setCurrentPage((page) => Math.max(1, page - 1))
+                                }
+                                disabled={currentPage === 1}
+                                aria-label="Página anterior"
                             >
+                                <ChevronLeft size={17} />
+                            </button>
 
-                                {categoryOptions.map((option) => {
-                                    const isSelected =
-                                        categoryFilter === option.value;
+                            {/* números das páginas */}
+                            {Array.from(
+                                { length: totalPages },
+                                (_, index) => index + 1
+                            ).map((page) => (
+                                <button
+                                    key={page}
+                                    type="button"
+                                    className={`financial-launch-page-number ${
+                                        currentPage === page ? "active" : ""
+                                    }`}
+                                    onClick={() => setCurrentPage(page)}
+                                    aria-current={
+                                        currentPage === page ? "page" : undefined
+                                    }
+                                >
+                                    {page}
+                                </button>
+                            ))}
 
-                                    return (
-                                        <button
-                                            key={option.value}
-                                            type="button"
-                                            role="menuitemradio"
-                                            aria-checked={isSelected}
-                                            className={`financial-launch-category-option ${
-                                                isSelected ? "selected" : ""
-                                            }`}
-                                            onClick={() => {
-                                                setCategoryFilter(option.value);
-                                                setIsCategoryFilterOpen(false);
-                                            }}
-                                        >
-                                            <span>{option.label}</span>
+                            <button
+                                type="button"
+                                className="financial-launch-page-arrow"
+                                onClick={() =>
+                                    setCurrentPage((page) =>
+                                        Math.min(totalPages, page + 1)
+                                    )
+                                }
+                                disabled={currentPage === totalPages}
+                                aria-label="Próxima página"
+                            >
+                                <ChevronRight size={17} />
+                            </button>
 
-                                            {isSelected && (
-                                                <Check size={16} />
-                                            )}
-                                        </button>
-                                    );
-                                })}
-
-                            </div>
-                        )}
-                    </div>
-
-                    {/* botão de novo lançamento */}
-                    <button
-                        type="button"
-                        className="financial-new-launch-button"
-                    >
-                        <Plus size={20} strokeWidth={2} />
-                        Novo lançamento
-                    </button>
+                        </div>
+                    )}
 
                 </div>
-            </div>
 
-            {/* tabela de lançamentos */}
-            <div className="financial-launch-table-wrapper">
+            </section>
 
-                <table className="financial-launch-table">
+            {/* modal para cadastrar novo lançamento */}
+            {isNewLaunchModalOpen && (
+                <NewFinancialLaunchModal
+                    onClose={() => setIsNewLaunchModalOpen(false)}
+                    onSave={handleCreateLaunch}
+                />
+            )}
 
-                    <thead>
-                        <tr>
-                            <th>Data prevista</th>
-                            <th>Descrição</th>
-                            <th>Categoria</th>
-                            <th>Origem/Destino</th>
-                            <th>Tipo</th>
-                            <th>Valor previsto</th>
-                            <th>Situação</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {currentLaunches.length > 0 ? (
-                            currentLaunches.map((launch) => (
-                                <tr key={launch.id}>
-
-                                    {/* data prevista */}
-                                    <td>
-                                        <span className="financial-launch-date">
-                                            {launch.date}
-                                        </span>
-                                    </td>
-
-                                    {/* descrição */}
-                                    <td>
-                                        <span className="financial-launch-description">
-                                            {launch.description}
-                                        </span>
-                                    </td>
-
-                                    {/* categoria */}
-                                    <td>
-                                        <span>{launch.category}</span>
-                                    </td>
-
-                                    {/* origem ou destino */}
-                                    <td>
-                                        <span className="financial-launch-origin">
-                                            {launch.originDestination}
-                                        </span>
-                                    </td>
-
-                                    {/* tipo de movimentação */}
-                                    <td>
-                                        <span
-                                            className={`financial-launch-type ${
-                                                launch.type === "entrada"
-                                                    ? "entry"
-                                                    : "expense"
-                                            }`}
-                                        >
-                                            {launch.type === "entrada"
-                                                ? "Entrada"
-                                                : "Saída"}
-                                        </span>
-                                    </td>
-
-                                    {/* valor previsto */}
-                                    <td>
-                                        <span className="financial-launch-value">
-                                            {formatCurrency(launch.plannedAmount)}
-                                        </span>
-                                    </td>
-
-                                    {/* situação do lançamento */}
-                                    <td>
-                                        <span
-                                            className={`financial-launch-status ${launch.status}`}
-                                        >
-                                            {statusLabels[launch.status]}
-                                        </span>
-                                    </td>
-
-                                    {/* ações */}
-                                    <td>
-                                        <div className="financial-launch-actions">
-
-                                            {/* botão para visualizar lançamento */}
-                                            <button
-                                                type="button"
-                                                title="Visualizar lançamento"
-                                                aria-label={`Visualizar lançamento: ${launch.description}`}
-                                            >
-                                                <Eye size={18} />
-                                            </button>
-
-                                            {/* botão de mais ações */}
-                                            <button
-                                                type="button"
-                                                title="Mais ações"
-                                                aria-label={`Mais ações para ${launch.description}`}
-                                            >
-                                                <MoreVertical size={19} />
-                                            </button>
-
-                                        </div>
-                                    </td>
-
-                                </tr>
-                            ))
-                        ) : (
-                            <tr>
-                                <td
-                                    colSpan={8}
-                                    className="financial-launch-empty-state"
-                                >
-                                    Nenhum lançamento encontrado.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-
-                </table>
-            </div>
-
-            {/* rodapé da tabela e paginação */}
-            <div className="financial-launch-table-footer">
-
-                <span className="financial-launch-table-showing">
-                    Mostrando {firstItem}–{lastItem} de{" "}
-                    {filteredLaunches.length} lançamentos
-                </span>
-
-                {filteredLaunches.length > 0 && (
-                    <div className="financial-launch-pagination">
-
-                        <button
-                            type="button"
-                            className="financial-launch-page-arrow"
-                            onClick={() =>
-                                setCurrentPage((page) => Math.max(1, page - 1))
-                            }
-                            disabled={currentPage === 1}
-                            aria-label="Página anterior"
-                        >
-                            <ChevronLeft size={17} />
-                        </button>
-
-                        {/* números das páginas */}
-                        {Array.from(
-                            { length: totalPages },
-                            (_, index) => index + 1
-                        ).map((page) => (
-                            <button
-                                key={page}
-                                type="button"
-                                className={`financial-launch-page-number ${
-                                    currentPage === page ? "active" : ""
-                                }`}
-                                onClick={() => setCurrentPage(page)}
-                                aria-current={
-                                    currentPage === page ? "page" : undefined
-                                }
-                            >
-                                {page}
-                            </button>
-                        ))}
-
-                        <button
-                            type="button"
-                            className="financial-launch-page-arrow"
-                            onClick={() =>
-                                setCurrentPage((page) =>
-                                    Math.min(totalPages, page + 1)
-                                )
-                            }
-                            disabled={currentPage === totalPages}
-                            aria-label="Próxima página"
-                        >
-                            <ChevronRight size={17} />
-                        </button>
-
-                    </div>
-                )}
-
-            </div>
-
-        </section>
+        </>
     );
 }
