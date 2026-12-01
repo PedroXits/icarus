@@ -98,7 +98,7 @@ export default function UpcomingHearings() {
                         <strong>Agenda completa</strong>
 
                         <p>
-                            Essa função estará disponível em breve.
+                            Essa função estará disponível futuramente.
                         </p>
 
                     </div>
