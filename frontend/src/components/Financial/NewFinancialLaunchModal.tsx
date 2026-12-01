@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { X, ChevronDown, Check } from "lucide-react";
 
@@ -43,6 +44,20 @@ const MOCK_CATEGORIES: Record<MovementType, string[]> = {
     saida: ["Aluguel"],
 };
 
+// mock contratações relacionadas
+const MOCK_CONTRACTS = [
+    {
+        value: "João Santos - Honorários contratuais",
+        clientName: "João Santos",
+        description: "Honorários contratuais",
+    },
+    {
+        value: "Carla Souza - Honorários de consulta",
+        clientName: "Carla Souza",
+        description: "Honorários de consulta",
+    },
+];
+
 export default function NewFinancialLaunchModal({
     onClose,
     onSave,
@@ -61,18 +76,21 @@ export default function NewFinancialLaunchModal({
 
     const [categoryError, setCategoryError] = useState(false);
     const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+    const [isContractOpen, setIsContractOpen] = useState(false);
 
     const categoryDropdownRef = useRef<HTMLDivElement>(null);
+    const contractDropdownRef = useRef<HTMLDivElement>(null);
 
     // categorias tipo de movimentação
     const availableCategories = MOCK_CATEGORIES[formData.type];
 
-    // fecha o modal e o menu de categorias
+    // fecha o modal e os menus
     useEffect(() => {
         function handleEscape(event: KeyboardEvent) {
             if (event.key === "Escape") {
-                if (isCategoryOpen) {
+                if (isCategoryOpen || isContractOpen) {
                     setIsCategoryOpen(false);
+                    setIsContractOpen(false);
                     return;
                 }
 
@@ -81,11 +99,20 @@ export default function NewFinancialLaunchModal({
         }
 
         function handleClickOutside(event: MouseEvent) {
+            const target = event.target as Node;
+
             if (
                 categoryDropdownRef.current &&
-                !categoryDropdownRef.current.contains(event.target as Node)
+                !categoryDropdownRef.current.contains(target)
             ) {
                 setIsCategoryOpen(false);
+            }
+
+            if (
+                contractDropdownRef.current &&
+                !contractDropdownRef.current.contains(target)
+            ) {
+                setIsContractOpen(false);
             }
         }
 
@@ -96,7 +123,7 @@ export default function NewFinancialLaunchModal({
             window.removeEventListener("keydown", handleEscape);
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [onClose, isCategoryOpen]);
+    }, [onClose, isCategoryOpen, isContractOpen]);
 
     // atualiza os campos do form
     function handleChange(
@@ -259,9 +286,10 @@ export default function NewFinancialLaunchModal({
                                     aria-label="Selecionar categoria"
                                     aria-haspopup="listbox"
                                     aria-expanded={isCategoryOpen}
-                                    onClick={() =>
-                                        setIsCategoryOpen((current) => !current)
-                                    }
+                                    onClick={() => {
+                                        setIsCategoryOpen((current) => !current);
+                                        setIsContractOpen(false);
+                                    }}
                                 >
                                     <span
                                         className={
@@ -330,19 +358,86 @@ export default function NewFinancialLaunchModal({
                         <div className="financial-create-field">
                             <label>Contratação relacionada (opcional)</label>
 
-                            <button
-                                type="button"
-                                className="financial-create-select"
-                                aria-label="Selecionar contratação relacionada"
-                                aria-haspopup="listbox"
-                                aria-expanded="false"
+                            <div
+                                className="financial-create-contract-wrapper"
+                                ref={contractDropdownRef}
                             >
-                                <span className="placeholder">
-                                    Selecione uma contratação
-                                </span>
+                                <button
+                                    type="button"
+                                    className="financial-create-select"
+                                    aria-label="Selecionar contratação relacionada"
+                                    aria-haspopup="menu"
+                                    aria-expanded={isContractOpen}
+                                    onClick={() => {
+                                        setIsContractOpen((current) => !current);
+                                        setIsCategoryOpen(false);
+                                    }}
+                                >
+                                    <span
+                                        className={
+                                            formData.relatedContract
+                                                ? "value"
+                                                : "placeholder"
+                                        }
+                                    >
+                                        {formData.relatedContract ||
+                                            "Selecione uma contratação"}
+                                    </span>
 
-                                <ChevronDown size={18} />
-                            </button>
+                                    <ChevronDown
+                                        size={18}
+                                        className={
+                                            isContractOpen ? "rotated" : ""
+                                        }
+                                    />
+                                </button>
+
+                                {isContractOpen && (
+                                    <div
+                                        className="financial-create-contract-menu"
+                                        role="menu"
+                                        aria-label="Contratações disponíveis"
+                                    >
+                                        {MOCK_CONTRACTS.map((contract) => {
+                                            const isSelected =
+                                                formData.relatedContract === contract.value;
+
+                                            return (
+                                                <button
+                                                    key={contract.value}
+                                                    type="button"
+                                                    role="menuitemradio"
+                                                    aria-checked={isSelected}
+                                                    className={`financial-create-contract-option ${
+                                                        isSelected ? "selected" : ""
+                                                    }`}
+                                                    onClick={() => {
+                                                        handleChange(
+                                                            "relatedContract",
+                                                            contract.value
+                                                        );
+                                                        setIsContractOpen(false);
+                                                    }}
+                                                >
+                                                    <span className="financial-create-contract-option-text">
+                                                        <strong>
+                                                            {contract.clientName}
+                                                        </strong>
+
+                                                        <small>
+                                                            {contract.description}
+                                                        </small>
+                                                    </span>
+
+                                                    {isSelected && (
+                                                        <Check size={16} />
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         {/* valor previsto */}
