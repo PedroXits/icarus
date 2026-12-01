@@ -426,7 +426,7 @@
     border: none;
     border-radius: 6px;
     background: transparent;
-    color: #7A410E;
+    color: #7A2D1C;
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
@@ -438,6 +438,70 @@
 .financial-launch-actions button:focus-visible {
     outline: 2px solid #E0AE64;
     outline-offset: 2px;
+}
+
+/* botão de mais ações e seu menu (três pontinhos) */
+.financial-launch-more-actions {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* caixinha com opções de ações */
+.financial-launch-more-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 230px;
+    padding: 6px;
+    border: 1px solid #E6D6C7;
+    border-radius: 12px;
+    background-color: #FFFCF7;
+    box-shadow: 0 6px 20px rgba(61, 1, 6, 0.12);
+}
+
+/* cada opção do menu */
+.financial-launch-actions .financial-launch-more-option {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #241512;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.financial-launch-actions .financial-launch-more-option:hover {
+    background-color: #F4E8DA;
+}
+
+.financial-launch-more-option svg {
+    flex-shrink: 0;
+    color: #4d2219;
+}
+
+/* opção de cancelar lançamento */
+.financial-launch-actions .financial-launch-more-option.cancel {
+    color: #a8353d;
+}
+
+.financial-launch-more-option.cancel svg {
+    color: #a8353d;
 }
 
 /* mensagem quando não encontra lançamentos */

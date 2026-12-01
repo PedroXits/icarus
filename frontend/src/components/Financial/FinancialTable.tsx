@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRight, Eye, MoreVertical, Check } from "lucide-react";
+import { Clock3, Search, Plus, ListFilter, ChevronDown, ChevronLeft, ChevronRight, Eye, MoreVertical, Check, Pencil, WalletCards, X } from "lucide-react";
 
 import NewFinancialLaunchModal, { type FinancialLaunch, type MovementType } from "./NewFinancialLaunchModal";
 import LaunchDetailsModal from "./LaunchDetailsModal";
@@ -140,7 +140,10 @@ export default function FinancialTable() {
     const [isNewLaunchModalOpen, setIsNewLaunchModalOpen] = useState(false);
 
     const [selectedLaunch, setSelectedLaunch] =
-    useState<FinancialLaunch | null>(null);
+        useState<FinancialLaunch | null>(null);
+
+    const [openActionMenuId, setOpenActionMenuId] =
+        useState<number | null>(null);
 
     const typeFilterRef = useRef<HTMLDivElement>(null);
 
@@ -206,12 +209,20 @@ export default function FinancialTable() {
             ) {
                 setIsCategoryFilterOpen(false);
             }
+
+            if (
+                event.target instanceof Element &&
+                !event.target.closest(".financial-launch-more-actions")
+            ) {
+                setOpenActionMenuId(null);
+            }
         }
 
         function handleEscape(event: KeyboardEvent) {
             if (event.key === "Escape") {
                 setIsTypeFilterOpen(false);
                 setIsCategoryFilterOpen(false);
+                setOpenActionMenuId(null);
             }
         }
 
@@ -543,13 +554,69 @@ export default function FinancialTable() {
                                                 </button>
 
                                                 {/* botão de mais ações */}
-                                                <button
-                                                    type="button"
-                                                    title="Mais ações"
-                                                    aria-label={`Mais ações para ${launch.description}`}
-                                                >
-                                                    <MoreVertical size={19} />
-                                                </button>
+                                                <div className="financial-launch-more-actions">
+
+                                                    <button
+                                                        type="button"
+                                                        title="Mais ações"
+                                                        aria-label={`Mais ações para ${launch.description}`}
+                                                        aria-haspopup="menu"
+                                                        aria-expanded={openActionMenuId === launch.id}
+                                                        onClick={() =>
+                                                            setOpenActionMenuId((current) =>
+                                                                current === launch.id
+                                                                    ? null
+                                                                    : launch.id
+                                                            )
+                                                        }
+                                                    >
+                                                        <MoreVertical size={19} />
+                                                    </button>
+
+                                                    {/* opções de mais ações */}
+                                                    {openActionMenuId === launch.id && (
+                                                        <div
+                                                            className="financial-launch-more-menu"
+                                                            role="menu"
+                                                        >
+
+                                                            <button
+                                                                type="button"
+                                                                role="menuitem"
+                                                                className="financial-launch-more-option"
+                                                                onClick={() => setOpenActionMenuId(null)}
+                                                            >
+                                                                <Pencil size={17} />
+
+                                                                <span>Editar lançamento</span>
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                role="menuitem"
+                                                                className="financial-launch-more-option"
+                                                                onClick={() => setOpenActionMenuId(null)}
+                                                            >
+                                                                <WalletCards size={17} />
+
+                                                                <span>Registrar pagamento</span>
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                role="menuitem"
+                                                                className="financial-launch-more-option cancel"
+                                                                onClick={() => setOpenActionMenuId(null)}
+                                                            >
+                                                                <X size={18} />
+
+                                                                <span>Cancelar lançamento</span>
+                                                            </button>
+
+                                                        </div>
+                                                    )}
+
+                                                </div>
 
                                             </div>
                                         </td>
