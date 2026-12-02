@@ -2,6 +2,7 @@
 package br.com.icarus.icarus.service;
 
 import br.com.icarus.icarus.dto.request.UsuarioRequest;
+import br.com.icarus.icarus.dto.request.UsuarioAtualizacaoRequest;
 import br.com.icarus.icarus.dto.response.UsuarioResponse;
 import br.com.icarus.icarus.entity.Usuario;
 import br.com.icarus.icarus.repository.UsuarioRepository;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -56,7 +58,8 @@ public class UsuarioService {
             );
         }
 
-        if (request.senha().getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (request.senha()
+                .getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "A senha excede o limite permitido"
@@ -139,6 +142,85 @@ public class UsuarioService {
                 .toList();
     }
 
+    // ATUALIZAR USUÁRIO
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public void atualizar(
+            Integer id,
+            UsuarioAtualizacaoRequest request,
+            String emailLogado
+    ) {
+
+        Usuario usuario = buscarEntidadePorId(id);
+
+        String novoEmail = normalizarEmail(request.email());
+
+        // Verifica se outro usuário já utiliza o e-mail
+
+        if (usuarioRepository
+                .existsByEmailIgnoreCaseAndIdNot(novoEmail, id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "E-mail já cadastrado"
+            );
+        }
+
+        // Verifica se o perfil informado é válido
+
+        if (!List.of("ADMIN", "ASSISTENTE")
+                .contains(request.perfil())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Perfil inválido"
+            );
+        }
+
+        boolean alterandoPerfil =
+                !usuario.getPerfil().equals(request.perfil());
+
+        // Impede o administrador de alterar o próprio perfil
+
+        if (alterandoPerfil
+                && usuario.getEmail().equalsIgnoreCase(emailLogado)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é permitido alterar seu próprio perfil"
+            );
+        }
+
+        // Verifica se o usuário está perdendo o perfil ADMIN
+
+        boolean removendoAdmin =
+                "ADMIN".equals(usuario.getPerfil())
+                        && !"ADMIN".equals(request.perfil());
+
+        // Impede remover o último administrador ativo
+
+        if (removendoAdmin
+                && usuario.isAtivo()
+                && usuarioRepository
+                .countByPerfilAndAtivoTrue("ADMIN") <= 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é permitido remover o último administrador ativo"
+            );
+        }
+
+        // Atualiza os dados do usuário
+
+        usuario.setNome(request.nome().trim());
+        usuario.setEmail(novoEmail);
+        usuario.setPerfil(request.perfil());
+        usuario.setAtualizadoEm(Instant.now());
+
+        // O JPA persiste as alterações ao concluir a transação
+    }
+
     // DESATIVAR USUÁRIO
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -155,17 +237,24 @@ public class UsuarioService {
                 SecurityContextHolder.getContext()
                         .getAuthentication();
 
-        if (autenticacao != null &&
-                usuario.getEmail().equalsIgnoreCase(
-                        autenticacao.getName())) {
+        // Impede desativar a própria conta
+
+        if (autenticacao != null
+                && usuario.getEmail().equalsIgnoreCase(
+                autenticacao.getName())) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Não é permitido desativar sua própria conta"
             );
         }
 
-        if ("ADMIN".equals(usuario.getPerfil()) &&
-                usuarioRepository.countByPerfilAndAtivoTrue("ADMIN") <= 1) {
+        // Impede desativar o último administrador
+
+        if ("ADMIN".equals(usuario.getPerfil())
+                && usuarioRepository
+                .countByPerfilAndAtivoTrue("ADMIN") <= 1) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Não é possível desativar o último administrador"
@@ -173,6 +262,7 @@ public class UsuarioService {
         }
 
         usuario.setAtivo(false);
+        usuario.setAtualizadoEm(Instant.now());
 
         Usuario usuarioAtualizado =
                 usuarioRepository.save(usuario);
@@ -203,7 +293,9 @@ public class UsuarioService {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private UsuarioResponse converterParaResponse(Usuario usuario) {
+    private UsuarioResponse converterParaResponse(
+            Usuario usuario
+    ) {
 
         return new UsuarioResponse(
                 usuario.getId(),

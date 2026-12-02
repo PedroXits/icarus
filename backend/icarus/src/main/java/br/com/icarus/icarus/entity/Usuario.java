@@ -80,6 +80,10 @@ public class Usuario {
         return atualizadoEm;
     }
 
+    public void setAtualizadoEm(Instant atualizadoEm) {
+        this.atualizadoEm = atualizadoEm;
+    }
+
     public void setNome(String nome) {
         this.nome = nome;
     }

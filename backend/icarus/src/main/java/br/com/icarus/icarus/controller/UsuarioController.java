@@ -4,6 +4,8 @@ package br.com.icarus.icarus.controller;
 import br.com.icarus.icarus.dto.request.UsuarioRequest;
 import br.com.icarus.icarus.dto.response.UsuarioResponse;
 import br.com.icarus.icarus.service.UsuarioService;
+import br.com.icarus.icarus.dto.request.UsuarioAtualizacaoRequest;
+import org.springframework.security.core.Authentication;
 
 import jakarta.validation.Valid;
 
@@ -95,4 +97,21 @@ public class UsuarioController {
                 usuarioService.desativar(id)
         );
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> atualizar(
+            @PathVariable Integer id,
+            @Valid @RequestBody UsuarioAtualizacaoRequest request,
+            Authentication authentication
+    ) {
+
+        usuarioService.atualizar(
+                id,
+                request,
+                authentication.getName()
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
