@@ -114,4 +114,17 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
+    // REATIVAR USUÁRIO
+
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<UsuarioResponse> reativar(
+            @PathVariable Integer id
+    ) {
+
+        UsuarioResponse response =
+                usuarioService.reativar(id);
+
+        return ResponseEntity.ok(response);
+    }
+
 }

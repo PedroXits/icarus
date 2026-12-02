@@ -271,6 +271,29 @@ public class UsuarioService {
         return converterParaResponse(usuarioAtualizado);
     }
 
+    // REATIVAR USUÁRIO
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public UsuarioResponse reativar(Integer id) {
+
+        Usuario usuario = buscarEntidadePorId(id);
+
+        // Se o usuário já estiver ativo, retorna seus dados
+        if (usuario.isAtivo()) {
+            return converterParaResponse(usuario);
+        }
+
+        // Reativa a conta
+        usuario.setAtivo(true);
+        usuario.setAtualizadoEm(Instant.now());
+
+        Usuario usuarioAtualizado =
+                usuarioRepository.save(usuario);
+
+        return converterParaResponse(usuarioAtualizado);
+    }
+
     // ALTERAR A PRÓPRIA SENHA
 
     @PreAuthorize("isAuthenticated()")
