@@ -7,6 +7,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import java.util.Optional;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -36,4 +40,16 @@ public interface LancamentoFinanceiroRepository
 
     List<LancamentoFinanceiro>
     findByParcelamentoIdOrderByNumeroParcelaAsc(Integer parcelamentoId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT l
+        FROM LancamentoFinanceiro l
+        WHERE l.id = :id
+        """)
+    Optional<LancamentoFinanceiro> buscarPorIdComBloqueio(
+            @Param("id") Integer id
+    );
+
+
 }

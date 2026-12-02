@@ -342,4 +342,17 @@ public class LancamentoFinanceiroService {
                 lancamento.getAtualizadoEm()
         );
     }
+
+    private LancamentoFinanceiro buscarEntidadePorIdComBloqueio(
+            Integer id
+    ) {
+
+        return lancamentoRepository
+                .buscarPorIdComBloqueio(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Lançamento não encontrado"
+                ));
+    }
+
 }
