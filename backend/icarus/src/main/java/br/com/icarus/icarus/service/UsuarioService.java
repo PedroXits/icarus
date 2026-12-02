@@ -6,6 +6,7 @@ import br.com.icarus.icarus.dto.request.UsuarioAtualizacaoRequest;
 import br.com.icarus.icarus.dto.response.UsuarioResponse;
 import br.com.icarus.icarus.entity.Usuario;
 import br.com.icarus.icarus.repository.UsuarioRepository;
+import br.com.icarus.icarus.dto.request.AlterarSenhaRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -268,6 +269,71 @@ public class UsuarioService {
                 usuarioRepository.save(usuario);
 
         return converterParaResponse(usuarioAtualizado);
+    }
+
+    // ALTERAR A PRÓPRIA SENHA
+
+    @PreAuthorize("isAuthenticated()")
+    @Transactional
+    public void alterarMinhaSenha(
+            String emailLogado,
+            AlterarSenhaRequest request
+    ) {
+
+        Usuario usuario = usuarioRepository
+                .findByEmailIgnoreCase(
+                        normalizarEmail(emailLogado)
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Usuário não encontrado"
+                ));
+
+        // Verifica se a conta está ativa
+        if (!usuario.isAtivo()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Usuário inativo"
+            );
+        }
+
+        // Confere a senha atual
+        if (!passwordEncoder.matches(
+                request.senhaAtual(),
+                usuario.getSenhaHash()
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Senha atual incorreta"
+            );
+        }
+
+        // Respeita o limite de bytes do BCrypt
+        if (request.novaSenha()
+                .getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A nova senha excede o limite permitido"
+            );
+        }
+
+        // Impede reutilizar a senha atual
+        if (passwordEncoder.matches(
+                request.novaSenha(),
+                usuario.getSenhaHash()
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A nova senha deve ser diferente da atual"
+            );
+        }
+
+        // Criptografa e atualiza a senha
+        usuario.setSenhaHash(
+                passwordEncoder.encode(request.novaSenha())
+        );
+
+        usuario.setAtualizadoEm(Instant.now());
     }
 
     // MÉTODOS AUXILIARES
