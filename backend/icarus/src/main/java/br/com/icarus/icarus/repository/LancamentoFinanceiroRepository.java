@@ -33,4 +33,7 @@ public interface LancamentoFinanceiroRepository
     long contarPagamentosVinculados(
             @Param("lancamentoId") Integer lancamentoId
     );
+
+    List<LancamentoFinanceiro>
+    findByParcelamentoIdOrderByNumeroParcelaAsc(Integer parcelamentoId);
 }
