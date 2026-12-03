@@ -146,7 +146,7 @@ public class LancamentoFinanceiroService {
     ) {
 
         LancamentoFinanceiro lancamento =
-                buscarEntidadePorId(id);
+                buscarEntidadePorIdComBloqueio(id);
 
         verificarSePodeModificar(lancamento);
 
@@ -168,7 +168,7 @@ public class LancamentoFinanceiroService {
     ) {
 
         LancamentoFinanceiro lancamento =
-                buscarEntidadePorId(id);
+                buscarEntidadePorIdComBloqueio(id);
 
         if (lancamento.getCanceladoEm() != null) {
             return converterParaResponse(lancamento);
