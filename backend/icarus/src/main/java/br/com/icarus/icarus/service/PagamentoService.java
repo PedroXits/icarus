@@ -26,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.time.ZoneId;
 
 @Service
 @PreAuthorize("hasAnyRole('ADMIN', 'ASSISTENTE')")
@@ -67,6 +68,15 @@ public class PagamentoService {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Usuário inativo"
+            );
+        }
+
+        if (request.dataPagamento().isAfter(
+                LocalDate.now(ZoneId.of("America/Sao_Paulo"))
+        )) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A data do pagamento não pode ser futura"
             );
         }
 
