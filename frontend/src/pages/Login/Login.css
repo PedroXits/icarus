@@ -76,3 +76,231 @@
     font-size: 15px;
     letter-spacing: 2.5px;
 }
+
+/* lado direito - formulário */
+.login-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 100%;
+    padding: 48px 56px;
+    background: transparent;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 470px;
+}
+
+.login-eyebrow {
+    display: block;
+    margin-bottom: 14px;
+    color: #965B1B;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+}
+
+.login-form-container h1 {
+    margin: 0 0 14px;
+    color: #3D0106;
+    font-family: "Besley", serif;
+    font-size: clamp(32px, 3vw, 44px);
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.login-description {
+    max-width: 430px;
+    margin: 0 0 32px;
+    color: #756B68;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.login-field {
+    margin-bottom: 20px;
+}
+
+.login-field label {
+    display: block;
+    margin-bottom: 9px;
+    color: #5F514B;
+    font-size: 16px;
+}
+
+.login-input-group {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    height: 56px;
+    padding: 0 16px;
+    border: 1.5px solid #E6D6C7;
+    border-radius: 10px;
+    background-color: #FFFCF7;
+    color: #965B1B;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-input-group:focus-within {
+    border-color: #C8974B;
+    box-shadow: 0 0 0 3px rgba(200, 151, 75, 0.12);
+}
+
+.login-input-group.has-error {
+    border-color: #A4433C;
+}
+
+.login-input-group.has-error:focus-within {
+    border-color: #A4433C;
+    box-shadow: 0 0 0 3px rgba(164, 67, 60, 0.10);
+}
+
+.login-field-error {
+    display: block;
+    margin: 7px 0 0;
+    color: #A4433C;
+    font-family: "Amethysta", serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.login-input-group > svg {
+    flex-shrink: 0;
+}
+
+.login-input-group input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #610706;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.login-input-group input::placeholder {
+    color: #948780;
+    opacity: 1;
+}
+
+/* botão de mostrar senha */
+.password-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 5px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #756B68;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.password-toggle:hover {
+    background-color: #F4E8DA;
+    color: #610706;
+}
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 8px 0 30px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #5F514B;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.remember-me input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #610706;
+    cursor: pointer;
+}
+
+.forgot-password {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #7A410E;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.forgot-password:hover {
+    color: #610706;
+}
+
+/* botão entrar */
+.login-button {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #610706;
+    border-radius: 10px;
+    background-color: #610706;
+    color: #FFFCF7;
+    font-family: "Amethysta", serif;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.login-button:hover {
+    background-color: #5A151B;
+    transform: translateY(-1px);
+}
+
+.login-button:active {
+    transform: translateY(0);
+}
+
+/* acesso restrito */
+.login-security-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.login-security-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin: 0;
+    color: #756B68;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.login-security-note svg {
+    flex-shrink: 0;
+    color: #965B1B;
+}
+
+.login-button:focus-visible,
+.password-toggle:focus-visible,
+.forgot-password:focus-visible {
+    outline: 2px solid #C8974B;
+    outline-offset: 3px;
+}
