@@ -10,7 +10,9 @@ public record DashboardFinanceiroResponse(
 
         ResumoFinanceiroResponse previsto,
         ResumoFinanceiroResponse realizado,
-        ComparativoFinanceiroResponse comparativo
+        ComparativoFinanceiroResponse comparativo,
+
+        PendenciasFinanceirasResponse pendencias
 
 ) {
 }
