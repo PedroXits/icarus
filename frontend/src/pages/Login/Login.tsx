@@ -56,10 +56,6 @@ export default function Login() {
 
                     <span className="login-brand-divider" />
 
-                    <p className="login-brand-description">
-                        Expanda a sua gestão para novos horizontes.
-                    </p>
-
                     <span className="login-brand-office">SSB ADVOCACIA</span>
                 </div>
             </section>
