@@ -1,23 +1,32 @@
 import { useEffect, useState } from "react";
 import { Bell, Clock3 } from "lucide-react";
 
+import { api } from "../services/api";
 import "./Header.css";
 
 // para aut
 interface HeaderProps {
     title: string;
-    subtitle: string;
-    userName?: string;
-    userRole?: string;
+    subtitle?: string;
 }
 
 export default function Header({
     title,
     subtitle,
-    userName = "Larissa Mendes",
-    userRole = "Advogada",
 }: HeaderProps) {
 
+    const [account, setAccount] = useState<{ nome: string; perfil: string }>();
+    const [accountError, setAccountError] = useState(false);
+    useEffect(() => {
+        const controller = new AbortController();
+        api<{ nome: string; perfil: string }>("/api/conta", { signal: controller.signal })
+            .then(setAccount)
+            .catch(() => { if (!controller.signal.aborted) setAccountError(true); });
+        return () => controller.abort();
+    }, []);
+    const userName = account?.nome ?? "";
+    const userRole = account?.perfil === "ADMIN" ? "Administrador"
+        : account?.perfil === "ASSISTENTE" ? "Assistente" : account?.perfil;
     const [showNotificationToast, setShowNotificationToast] = useState(false);
 
     // faz a notificação desaparecer após 4 segundos
@@ -45,7 +54,7 @@ export default function Header({
                 {/* título e mensagem */}
                 <div className="header-title">
                     <h1>{title}</h1>
-                    <p>{subtitle}</p>
+                    <p>{subtitle ?? (userName ? `Olá, ${userName.split(" ")[0]}!` : "Boas-vindas!")}</p>
                 </div>
 
                 {/* notificações e perfil*/}
@@ -71,7 +80,7 @@ export default function Header({
                     </div>
 
                     <div className="profile-info">
-                        <strong>{userName}</strong>
+                        <strong>{accountError ? "Perfil indisponível" : userName}</strong>
                         <span>{userRole}</span>
                     </div>
 

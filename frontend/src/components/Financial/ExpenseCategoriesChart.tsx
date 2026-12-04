@@ -3,39 +3,12 @@ import { ChartPie } from "lucide-react";
 import "./ExpenseCategoriesChart.css";
 
 // mock das categorias de despesas
-const expenseCategories = [
-    {
-        title: "Custas processuais",
-        value: 2835,
-        color: "#5A151B",
-    },
-    {
-        title: "Honorários externos",
-        value: 1620,
-        color: "#D9A653",
-    },
-    {
-        title: "Material de escritório",
-        value: 810,
-        color: "#A45735",
-    },
-    {
-        title: "Deslocamento",
-        value: 742.5,
-        color: "#BDA080",
-    },
-    {
-        title: "Outros",
-        value: 742.5,
-        color: "#f0d7b7",
-    },
-];
+const colors = ["#5A151B", "#D9A653", "#A45735", "#BDA080", "#f0d7b7"];
 
 // calcula o valor total das despesas
-const totalExpenses = expenseCategories.reduce(
-    (total, category) => total + category.value,
-    0
-);
+function getTotal(expenses: { value: number }[]) {
+    return expenses.reduce((total, category) => total + category.value, 0);
+}
 
 // formata os valores financeiros em reais
 function formatCurrency(value: number) {
@@ -46,12 +19,13 @@ function formatCurrency(value: number) {
 }
 
 // calcula o percentual de cada categoria
-function getPercentage(value: number) {
-    return Math.round((value / totalExpenses) * 100);
+function getPercentage(value: number, total: number) {
+    return total ? Math.round((value / total) * 100) : 0;
 }
 
 // cria as divisões coloridas do gráfico de rosca
-function getDonutGradient() {
+function getDonutGradient(expenseCategories: { value: number; color: string }[], totalExpenses: number) {
+    if (!totalExpenses) return colors[4];
     let currentPercentage = 0;
 
     const segments = expenseCategories.map((category) => {
@@ -66,7 +40,9 @@ function getDonutGradient() {
     return `conic-gradient(${segments.join(", ")})`;
 }
 
-export default function ExpenseCategoriesChart() {
+export default function ExpenseCategoriesChart({ expenses }: { expenses: { title: string; value: number }[] }) {
+    const expenseCategories = expenses.map((item, index) => ({ ...item, color: colors[index % colors.length] }));
+    const totalExpenses = getTotal(expenseCategories);
     return (
         <section className="expense-categories-card">
 
@@ -82,14 +58,14 @@ export default function ExpenseCategoriesChart() {
                 <div
                     className="expense-categories-donut"
                     style={{
-                        background: getDonutGradient(),
+                        background: getDonutGradient(expenseCategories, totalExpenses),
                     }}
                     role="img"
                     aria-label={`Total de despesas: ${formatCurrency(totalExpenses)}. ${
                         expenseCategories
                             .map(
                                 (category) =>
-                                    `${category.title}: ${getPercentage(category.value)}%`
+                                    `${category.title}: ${getPercentage(category.value, totalExpenses)}%`
                             )
                             .join(", ")
                     }`}
@@ -115,7 +91,7 @@ export default function ExpenseCategoriesChart() {
                             />
 
                             <span className="expense-categories-label">
-                                {category.title} ({getPercentage(category.value)}%)
+                                {category.title} ({getPercentage(category.value, totalExpenses)}%)
                             </span>
 
                         </li>

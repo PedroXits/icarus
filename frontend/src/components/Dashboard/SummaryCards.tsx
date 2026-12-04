@@ -5,33 +5,35 @@ import "./SummaryCards.css";
 // mock indicadores do dash
 const summaryItems = [
     {
-        title: "Clientes ativos",
-        value: "26",
+        title: "Total de clientes",
         icon: Users,
     },
     {
-        title: "Casos em andamento",
-        value: "14",
+        title: "Contratações em andamento",
         icon: Folder,
     },
     {
         title: "Audiências no mês",
-        value: "4",
         icon: Scale,
     },
     {
         title: "Receitas no mês",
-        value: "R$ 30.500,00",
         icon: CircleDollarSign,
     },
 ];
 
-export default function SummaryCards() {
+export default function SummaryCards({ clientCount, contractCount, revenue }: {
+    clientCount?: number;
+    contractCount?: number;
+    revenue?: number;
+}) {
+    const values = [clientCount, contractCount, undefined,
+        revenue?.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })];
     return (
         <section className="summary-cards">
 
             {/* percorre os indicadores e cria um cartão para cada um */}
-            {summaryItems.map((item) => {
+            {summaryItems.map((item, index) => {
                 const Icon = item.icon;
 
                 return (
@@ -52,7 +54,7 @@ export default function SummaryCards() {
 
                         {/* valor do indicador */}
                         <strong className="summary-card-value">
-                            {item.value}
+                            {values[index] ?? "—"}
                         </strong>
 
                         {/* ícone decorativo de fundo */}

@@ -1,3 +1,4 @@
+import { formatCpf, formatPhone } from "./formatClientFields";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { X, Phone, Mail, CalendarDays, BriefcaseBusiness } from "lucide-react";
 
@@ -6,6 +7,8 @@ import type { Client } from "./Client";
 import "./EditModal.css";
 
 interface EditModalProps {
+    serverError: string;
+    saving: boolean;
     client: Client;
     onClose: () => void;
     onSave: (updatedClient: Client) => void;
@@ -26,15 +29,19 @@ export default function EditModal({
     client,
     onClose,
     onSave,
+    serverError,
+    saving,
 }: EditModalProps) {
 
     // guarda os dados que estão sendo editados
     const [formData, setFormData] = useState<Client>(client);
 
     // atualiza os dados do formulário quando outro cliente for selecionado
-    useEffect(() => {
+    const [previousClient, setPreviousClient] = useState(client);
+    if (previousClient !== client) {
+        setPreviousClient(client);
         setFormData(client);
-    }, [client]);
+    }
 
     // fecha o modal ao pressionar a tecla Esc
     useEffect(() => {
@@ -147,9 +154,10 @@ export default function EditModal({
                                 <input
                                     id="client-edit-cpf"
                                     type="text"
-                                    value={formData.cpf}
+                                    inputMode="numeric"
+                                    value={formatCpf(formData.cpf)}
                                     onChange={(event) =>
-                                        handleChange("cpf", event.target.value)
+                                        handleChange("cpf", formatCpf(event.target.value))
                                     }
                                     placeholder="000.000.000-00"
                                     required
@@ -167,9 +175,9 @@ export default function EditModal({
                                     <input
                                         id="client-edit-phone"
                                         type="tel"
-                                        value={formData.phone}
+                                        value={formatPhone(formData.phone)}
                                         onChange={(event) =>
-                                            handleChange("phone", event.target.value)
+                                            handleChange("phone", formatPhone(event.target.value))
                                         }
                                         placeholder="(00) 00000-0000"
                                         required
@@ -204,6 +212,7 @@ export default function EditModal({
                     {/* situação do cliente (ativo ou inativo) */}
                     <div className="client-edit-section">
                         <h3>Situação do cliente</h3>
+
 
                         <div className="client-edit-status-options">
 
@@ -287,7 +296,7 @@ export default function EditModal({
                                 <BriefcaseBusiness size={17} />
 
                                 <span>
-                                    Processos: <strong>{formData.processCount}</strong>
+                                    Processos: <strong>{formData.processCount ?? "—"}</strong>
                                 </span>
                             </div>
 
@@ -305,13 +314,14 @@ export default function EditModal({
                         </button>
 
                         <button
-                            type="submit"
+                            type="submit" disabled={saving}
                             className="client-edit-save"
                         >
                             Salvar alterações
                         </button>
                     </div>
 
+                    {serverError && <p role="alert">{serverError}</p>}
                 </form>
 
             </section>

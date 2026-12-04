@@ -98,6 +98,17 @@ public class UsuarioService {
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional(readOnly = true)
     public UsuarioResponse buscarPorEmail(String email) {
+        return consultarPorEmail(email);
+    }
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("isAuthenticated()")
+    public UsuarioResponse minhaConta() {
+        return consultarPorEmail(org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getName());
+    }
+
+    private UsuarioResponse consultarPorEmail(String email) {
 
         String emailNormalizado = normalizarEmail(email);
 
@@ -129,6 +140,33 @@ public class UsuarioService {
                 .stream()
                 .map(this::converterParaResponse)
                 .toList();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public List<UsuarioResponse> listarTodos() {
+        return usuarioRepository.findAll(org.springframework.data.domain.Sort.by("nome", "id"))
+                .stream().map(this::converterParaResponse).toList();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public void excluir(Integer id, String emailLogado) {
+        Usuario usuario = buscarEntidadePorId(id);
+        if (usuario.getEmail().equalsIgnoreCase(emailLogado)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é permitido excluir sua própria conta");
+        }
+        if (usuario.isAtivo() && "ADMIN".equals(usuario.getPerfil())
+                && usuarioRepository.countByPerfilAndAtivoTrue("ADMIN") <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é permitido excluir o último administrador ativo");
+        }
+        try {
+            usuarioRepository.delete(usuario);
+            usuarioRepository.flush();
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Este usuário possui registros vinculados. Você pode desativar a conta.", ex);
+        }
     }
 
     // LISTAR USUÁRIOS ATIVOS

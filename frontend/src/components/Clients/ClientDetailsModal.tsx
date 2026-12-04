@@ -88,7 +88,7 @@ export default function ClientDetailsModal({
                     <span className={`client-details-status ${client.status}`}>
                         <span className="client-status-dot" />
 
-                        {client.status === "active" ? "Ativo" : "Inativo"}
+                        {client.status === "active" ? "Ativo" : client.status === "inactive" ? "Inativo" : "Não informado"}
                     </span>
 
                 </div>

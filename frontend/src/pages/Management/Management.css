@@ -1,0 +1,49 @@
+.management-panel {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.management-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.management-form label {
+    display: grid;
+    gap: 6px;
+    min-width: min(215px, 100%);
+}
+
+.management-form input,
+.management-form select,
+.management-form button {
+    font: inherit;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    padding: 9px 12px;
+}
+
+.management-form button {
+    background: #5a151b;
+    color: white;
+    cursor: pointer;
+}
+
+.management-result {
+    overflow-wrap: anywhere;
+}
+
+.management-result dl > div {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) 2fr;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.management-result dt {
+    font-weight: 600;
+}

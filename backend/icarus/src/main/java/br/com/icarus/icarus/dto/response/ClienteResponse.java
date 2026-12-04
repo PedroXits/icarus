@@ -11,6 +11,7 @@ public record ClienteResponse(
         String email,
         String observacoes,
         Instant criadoEm,
-        Instant atualizadoEm
+        Instant atualizadoEm,
+        Boolean ativo
 ) {}
 

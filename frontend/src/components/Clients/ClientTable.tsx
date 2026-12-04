@@ -1,6 +1,7 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { Eye, Pencil, Trash2, ChevronLeft, ChevronRight, Phone, Mail } from "lucide-react";
 
+import { deleteClient, saveClient } from "../../services/clientService";
 import type { Client } from "./Client";
 import type { ClientStatusFilter } from "./ClientToolbar";
 import ClientDetailsModal from "./ClientDetailsModal";
@@ -43,6 +44,8 @@ export default function ClientTable({
     onCloseNewClientModal,
 }: ClientTableProps) {
 
+    const [saveError, setSaveError] = useState("");
+    const [saving, setSaving] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
 
     // guarda o cliente selecionado para visualizar seus detalhes
@@ -98,9 +101,12 @@ export default function ClientTable({
     });
 
     // volta para a primeira página quando a pesquisa ou o filtro mudam.
-    useEffect(() => {
+    const filterKey = JSON.stringify([searchTerm, statusFilter]);
+    const [previousFilter, setPreviousFilter] = useState(filterKey);
+    if (previousFilter !== filterKey) {
+        setPreviousFilter(filterKey);
         setCurrentPage(1);
-    }, [searchTerm, statusFilter]);
+    }
 
     const totalPages = Math.max(
         1,
@@ -122,63 +128,72 @@ export default function ClientTable({
     );
 
     // cadastra um novo cliente na lista
-    function handleCreateClient(newClient: Omit<Client, "id">) {
+    async function handleCreateClient(newClient: Omit<Client, "id">) {
 
         // gera um ID para o novo cliente
-        setClients((currentClients) => {
-            const nextId = currentClients.reduce(
-                (highestId, client) => Math.max(highestId, client.id),
-                0
-            ) + 1;
-
-            return [
-                {
-                    ...newClient,
-                    id: nextId,
-                },
-                ...currentClients,
-            ];
-        });
+        if (saving) return;
+        setSaving(true);
+        setSaveError("");
+        try {
+            const saved = await saveClient(newClient);
+            setClients((current) => [saved, ...current]);
+        } catch (error) {
+            setSaveError((error as Error).message);
+            return;
+        } finally {
+            setSaving(false);
+        }
 
         onCloseNewClientModal();
         setCurrentPage(1);
     }
 
     // salva as alterações realizadas no cadastro do cliente
-    function handleSaveClient(updatedClient: Client) {
+    async function handleSaveClient(updatedClient: Client) {
 
+        if (saving) return;
+        setSaving(true);
+        setSaveError("");
+        try {
         // atualiza a data da última alteração
-        const clientUpdated = {
-            ...updatedClient,
-            updatedAt: new Date().toLocaleDateString("pt-BR"),
-        };
+            const clientUpdated = await saveClient(updatedClient, updatedClient.id);
 
         // atualiza os dados do cliente na lista
-        setClients((currentClients) =>
-            currentClients.map((client) =>
+            setClients((current) => current.map((client) =>
                 client.id === clientUpdated.id ? clientUpdated : client
-            )
-        );
+            ));
+        } catch (error) {
+            setSaveError((error as Error).message);
+            return;
+        } finally {
+            setSaving(false);
+        }
 
         setEditingClient(null);
         setCurrentPage(1);
     }
 
     // exclui o cliente selecionado da lista
-    function handleDeleteClient() {
-        if (!deletingClient) return;
-
-        setClients((currentClients) =>
-            currentClients.filter((client) => client.id !== deletingClient.id)
-        );
-
-        setDeletingClient(null);
-        setCurrentPage(1);
+    async function handleDeleteClient() {
+        if (!deletingClient || saving) return;
+        setSaving(true);
+        setSaveError("");
+        try {
+            await deleteClient(deletingClient.id);
+            setClients((current) => current.filter((client) => client.id !== deletingClient.id));
+            setDeletingClient(null);
+            setCurrentPage(1);
+        } catch (error) {
+            setSaveError(error instanceof Error ? error.message : "Falha ao excluir cliente.");
+        } finally {
+            setSaving(false);
+        }
     }
 
     return (
         <>
             <section className="client-table-card">
+                {saveError && <p role="alert">{saveError}</p>}
 
                 {/* título e quantidade de registros */}
                 <div className="client-table-header">
@@ -242,10 +257,8 @@ export default function ClientTable({
                                         {/* quantidade de processos */}
                                         <td>
                                             <span className="client-process-count">
-                                                {client.processCount}{" "}
-                                                {client.processCount === 1
-                                                    ? "processo"
-                                                    : "processos"}
+                                                {client.processCount === null ? "—" :
+                                                    client.processCount + (client.processCount === 1 ? " processo" : " processos")}
                                             </span>
                                         </td>
 
@@ -258,7 +271,7 @@ export default function ClientTable({
 
                                                 {client.status === "active"
                                                     ? "Ativo"
-                                                    : "Inativo"}
+                                                    : client.status === "inactive" ? "Inativo" : "Não informado"}
                                             </span>
                                         </td>
 
@@ -294,7 +307,7 @@ export default function ClientTable({
                                                     type="button"
                                                     title="Excluir cliente"
                                                     aria-label={`Excluir ${client.name}`}
-                                                    onClick={() => setDeletingClient(client)}
+                                                    onClick={() => { setSaveError(""); setDeletingClient(client); }}
                                                 >
                                                     <Trash2 size={19} />
                                                 </button>
@@ -383,6 +396,8 @@ export default function ClientTable({
                 <NewClientModal
                     onClose={onCloseNewClientModal}
                     onSave={handleCreateClient}
+                    serverError={saveError}
+                    saving={saving}
                 />
             )}
 
@@ -397,9 +412,12 @@ export default function ClientTable({
             {/* modal para editar os dados do cliente */}
             {editingClient && (
                 <EditModal
+                    key={editingClient.id}
                     client={editingClient}
                     onClose={() => setEditingClient(null)}
                     onSave={handleSaveClient}
+                    serverError={saveError}
+                    saving={saving}
                 />
             )}
 
@@ -407,7 +425,9 @@ export default function ClientTable({
             {deletingClient && (
                 <DeleteModal
                     client={deletingClient}
-                    onClose={() => setDeletingClient(null)}
+                    onClose={() => { if (!saving) { setSaveError(""); setDeletingClient(null); } }}
+                    saving={saving}
+                    error={saveError}
                     onConfirm={handleDeleteClient}
                 />
             )}

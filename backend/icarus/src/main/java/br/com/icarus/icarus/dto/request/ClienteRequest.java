@@ -25,6 +25,7 @@ public record ClienteRequest(
         @Size(max = 254)
         String email,
 
-        String observacoes
+        String observacoes,
+        Boolean ativo
 
 ) {}

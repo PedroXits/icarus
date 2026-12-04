@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { X, AlertTriangle } from "lucide-react";
 
 import type { FinancialLaunch } from "./NewFinancialLaunchModal";
@@ -7,15 +7,20 @@ import "./CancelLaunchModal.css";
 
 interface CancelLaunchModalProps {
     launch: FinancialLaunch;
+    error: string;
+    saving: boolean;
     onClose: () => void;
-    onConfirm: () => void;
+    onConfirm: (reason: string) => void;
 }
 
 export default function CancelLaunchModal({
     launch,
+    error,
+    saving,
     onClose,
     onConfirm,
 }: CancelLaunchModalProps) {
+    const [reason, setReason] = useState("");
 
     // formata os valores financeiros em reais
     function formatCurrency(value: number) {
@@ -30,6 +35,7 @@ export default function CancelLaunchModal({
         partial: "Parcial",
         paid: "Pago",
         cancelled: "Cancelado",
+        overdue: "Atrasado",
     };
 
     // fecha o modal ao pressionar esc
@@ -145,10 +151,16 @@ export default function CancelLaunchModal({
                         Voltar
                     </button>
 
+                    {error && <p role="alert">{error}</p>}
+                    <label>
+                        Motivo do cancelamento
+                        <input value={reason} maxLength={500} onChange={(event) => setReason(event.target.value)} />
+                    </label>
                     <button
                         type="button"
                         className="financial-cancel-confirm"
-                        onClick={onConfirm}
+                        onClick={() => onConfirm(reason.trim())}
+                        disabled={saving || !reason.trim()}
                     >
                         Cancelar lançamento
                     </button>

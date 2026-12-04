@@ -145,3 +145,22 @@
     min-height: 290px;
     gap: 18px;
 }
+.financial-year-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: #FFFCF7;
+    color: #3D0106;
+}
+
+.financial-year-nav button {
+    border: 0;
+    padding: 4px 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 22px;
+    cursor: pointer;
+}

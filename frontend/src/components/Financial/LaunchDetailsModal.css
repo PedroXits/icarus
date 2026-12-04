@@ -252,3 +252,16 @@
 .launch-details-close-button:hover {
     background-color: #6B1C23;
 }
+
+.launch-payment-card {
+    padding: 12px 15px;
+    border: 1px solid #E9DCCE;
+    border-radius: 10px;
+    background: #FAF5EF;
+    color: #3D0106;
+    font-family: "Amethysta", serif;
+}
+.launch-payment-card summary { cursor: pointer; }
+.launch-payment-card summary span { display: inline-block; margin-left: 12px; color: #7A410E; }
+.launch-payment-card[open] summary span { display: none; }
+.launch-payment-card .launch-details-grid { margin-top: 14px; }

@@ -7,12 +7,16 @@ import "./DeleteModal.css";
 
 interface DeleteModalProps {
     client: Client;
+    saving: boolean;
+    error: string;
     onClose: () => void;
     onConfirm: () => void;
 }
 
 export default function DeleteModal({
     client,
+    saving,
+    error,
     onClose,
     onConfirm,
 }: DeleteModalProps) {
@@ -96,6 +100,8 @@ export default function DeleteModal({
                     </div>
                 </div>
 
+                {error && <p role="alert">{error}</p>}
+
                 {/* botões */}
                 <div className="client-delete-footer">
 
@@ -111,6 +117,7 @@ export default function DeleteModal({
                         type="button"
                         className="client-delete-confirm"
                         onClick={onConfirm}
+                        disabled={saving}
                     >
                         <Trash2 size={16} />
                         Excluir cliente

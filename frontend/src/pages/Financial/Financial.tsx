@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronDown, Check } from "lucide-react";
 
 import Sidebar from "../../components/Sidebar";
@@ -8,44 +8,60 @@ import FlowChart from "../../components/Financial/FlowChart";
 import ExpenseCategoriesChart from "../../components/Financial/ExpenseCategoriesChart";
 import FinancialTable from "../../components/Financial/FinancialTable";
 
+import { loadFinancialOverview, type FinancialOverview } from "../../services/financialService";
+
 import "./Financial.css";
 
 // opções de mês e ano para consulta financeira
-const currentDate = new Date();
-
-const monthOptions = Array.from({ length: 12 }, (_, index) => {
-
-    const date = new Date(
-        currentDate.getFullYear(),
-        currentDate.getMonth() - index,
-        1
-    );
-
-    const month = date.toLocaleDateString("pt-BR", {
-        month: "long",
-    });
-
-    const formattedMonth =
-        month.charAt(0).toUpperCase() + month.slice(1);
-
-    return {
-        value: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
-        label: `${formattedMonth}/${date.getFullYear()}`,
-    };
+const monthNames = Array.from({ length: 12 }, (_, index) => {
+    const month = new Date(2000, index, 1).toLocaleDateString("pt-BR", { month: "long" });
+    return month.charAt(0).toUpperCase() + month.slice(1);
 });
-
 export default function Financial() {
 
-    const [selectedPeriod, setSelectedPeriod] = useState(monthOptions[0].value);
+    const [selectedPeriod, setSelectedPeriod] = useState(() => {
+        const saved = sessionStorage.getItem("icarus.financeiro.periodo");
+        const now = new Date();
+        const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
+        return saved && /^\d{4}-(0[1-9]|1[0-2])$/.test(saved) ? saved : `${now.getFullYear()}-${currentMonth}`;
+    });
+    useEffect(() => {
+        sessionStorage.setItem("icarus.financeiro.periodo", selectedPeriod);
+    }, [selectedPeriod]);
+    const [overview, setOverview] = useState<FinancialOverview | null>(null);
+    const [overviewError, setOverviewError] = useState("");
+    const [revision, setRevision] = useState(0);
+    const [count, setCount] = useState(0);
+    const refreshOverview = useCallback(() => setRevision((current) => current + 1), []);
+
+    useEffect(() => {
+        let active = true;
+        loadFinancialOverview(selectedPeriod).then((data) => {
+            if (active) {
+                setOverview(data);
+                setOverviewError("");
+            }
+        }).catch((error: Error) => {
+            if (active) {
+                setOverview(null);
+                setOverviewError(error.message);
+            }
+        });
+        return () => { active = false; };
+    }, [selectedPeriod, revision]);
 
     const [isPeriodOpen, setIsPeriodOpen] = useState(false);
+
+    const [menuYear, setMenuYear] = useState(Number(selectedPeriod.slice(0, 4)));
+    const monthOptions = monthNames.map((name, index) => ({
+        value: `${menuYear}-${String(index + 1).padStart(2, "0")}`,
+        label: `${name}/${menuYear}`,
+    }));
 
     const periodRef = useRef<HTMLDivElement>(null);
 
     // identifica o período selecionado
-    const selectedPeriodLabel = monthOptions.find(
-        (option) => option.value === selectedPeriod
-    )?.label ?? monthOptions[0].label;
+    const selectedPeriodLabel = monthNames[Number(selectedPeriod.slice(5)) - 1] + "/" + selectedPeriod.slice(0, 4);
 
      useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -83,8 +99,6 @@ export default function Financial() {
                 <Header
                     title="Financeiro"
                     subtitle="Controle suas receitas, despesas e saldo do escritório."
-                    userName="Larissa Mendes"
-                    userRole="Advogada"
                 />
 
                 <section className="financial-content">
@@ -101,9 +115,10 @@ export default function Financial() {
                             <button
                                 type="button"
                                 className="financial-month-button"
-                                onClick={() =>
-                                    setIsPeriodOpen((previous) => !previous)
-                                }
+                                onClick={() => {
+                                    setMenuYear(Number(selectedPeriod.slice(0, 4)));
+                                    setIsPeriodOpen((previous) => !previous);
+                                }}
                                 aria-haspopup="menu"
                                 aria-expanded={isPeriodOpen}
                             >
@@ -128,6 +143,13 @@ export default function Financial() {
                                     role="menu"
                                 >
 
+                                    <div className="financial-year-nav">
+                                        <button type="button" aria-label="Ano anterior" disabled={menuYear <= 1000}
+                                            onClick={() => setMenuYear(menuYear - 1)}>‹</button>
+                                        <strong aria-live="polite">{menuYear}</strong>
+                                        <button type="button" aria-label="Próximo ano" disabled={menuYear >= 9999}
+                                            onClick={() => setMenuYear(menuYear + 1)}>›</button>
+                                    </div>
                                     {monthOptions.map((option) => {
                                         const isSelected =
                                             selectedPeriod === option.value;
@@ -163,16 +185,17 @@ export default function Financial() {
                     </div>
 
                     {/* cards de resumo financeiro */}
-                    <SummaryCards />
+                    {overviewError && <p role="alert">{overviewError}</p>}
+                    <SummaryCards overview={overview} count={count} />
 
                     {/* gráficos financeiros */}
                     <div className="financial-charts">
-                        <FlowChart />
-                        <ExpenseCategoriesChart />
+                        <FlowChart chartData={overview?.flow ?? []} />
+                        <ExpenseCategoriesChart expenses={overview?.expenses ?? []} />
                     </div>
 
                     {/* tabela de lançamentos financeiros */}
-                    <FinancialTable />
+                    <FinancialTable period={selectedPeriod} onPeriodChange={setSelectedPeriod} onChange={refreshOverview} onCount={setCount} />
 
                 </section>
             </main>

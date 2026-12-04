@@ -4,6 +4,7 @@ import br.com.icarus.icarus.dto.request.ClienteRequest;
 import br.com.icarus.icarus.dto.response.ClienteResponse;
 import br.com.icarus.icarus.entity.Cliente;
 import br.com.icarus.icarus.repository.ClienteRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -38,6 +39,7 @@ public class ClienteService {
         }
 
         Cliente cliente = new Cliente();
+        cliente.setAtivo(request.ativo() == null || request.ativo());
 
         cliente.setNomeCompleto(request.nomeCompleto());
         cliente.setCpf(cpf);
@@ -178,9 +180,25 @@ public class ClienteService {
         cliente.setEmail(request.email());
         cliente.setObservacoes(request.observacoes());
 
+        if (request.ativo() != null) {
+            cliente.setAtivo(request.ativo());
+        }
+
         Cliente clienteAtualizado = clienteRepository.save(cliente);
 
         return converterParaResponse(clienteAtualizado);
+    }
+
+    @Transactional
+    public void excluir(Integer id) {
+        Cliente cliente = buscarEntidadePorId(id);
+        try {
+            clienteRepository.delete(cliente);
+            clienteRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cliente possui registros vinculados e não pode ser excluído.", ex);
+        }
     }
 
     private Cliente buscarEntidadePorId(Integer id) {
@@ -211,7 +229,8 @@ public class ClienteService {
                 cliente.getEmail(),
                 cliente.getObservacoes(),
                 cliente.getCriadoEm(),
-                cliente.getAtualizadoEm()
+                cliente.getAtualizadoEm(),
+                cliente.getAtivo()
         );
     }
 

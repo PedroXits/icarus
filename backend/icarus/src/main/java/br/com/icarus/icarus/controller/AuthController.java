@@ -37,6 +37,21 @@ public class AuthController {
                 request.senha()
         );
 
+        return responderComToken(token);
+    }
+
+    @PostMapping("/renovar")
+    public ResponseEntity<LoginResponse> renovar(
+            @org.springframework.security.core.annotation.AuthenticationPrincipal
+            org.springframework.security.oauth2.jwt.Jwt jwt
+    ) {
+        if (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(java.time.Instant.now())) {
+            return ResponseEntity.status(401).build();
+        }
+        return responderComToken(authService.emitirParaContaAtiva(jwt.getSubject()));
+    }
+
+    private ResponseEntity<LoginResponse> responderComToken(String token) {
         LoginResponse response = new LoginResponse(
                 token,
                 "Bearer",

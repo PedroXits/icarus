@@ -1,15 +1,18 @@
+import { maskAmount, amountForApi, maskDate, dateForApi, invalidDate } from "./launchFields";
 
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { X, ChevronDown, Check } from "lucide-react";
+
+import { categoriesFor, type FinancialLookups } from "../../services/financialService";
 
 import "./NewFinancialLaunchModal.css";
 
 // tipos de movimentação e situação
 export type MovementType = "entrada" | "saida";
 
-export type LaunchStatus = "pending" | "partial" | "paid" | "cancelled";
+export type LaunchStatus = "pending" | "partial" | "paid" | "cancelled" | "overdue";
 
-export type FinancialLaunch = {
+export type FinancialLaunch = Partial<LaunchSettlement> & {
     id: number;
     date: string;
     description: string;
@@ -29,38 +32,29 @@ type NewFinancialLaunchData = {
     plannedAmount: string;
     date: string;
     originDestination: string;
-    installmentNumber: string;
+    installmentCount: string;
     description: string;
 };
 
 interface NewFinancialLaunchModalProps {
+    lookups: FinancialLookups;
+    error: string;
+    saving: boolean;
     onClose: () => void;
-    onSave: (newLaunch: Omit<FinancialLaunch, "id">) => void;
+    onSave: (newLaunch: Omit<FinancialLaunch, "id">, installmentCount: number) => void;
 }
 
 // mock categorias
-const MOCK_CATEGORIES: Record<MovementType, string[]> = {
-    entrada: ["Honorários"],
-    saida: ["Aluguel"],
-};
 
 // mock contratações relacionadas
-const MOCK_CONTRACTS = [
-    {
-        value: "João Santos - Honorários contratuais",
-        clientName: "João Santos",
-        description: "Honorários contratuais",
-    },
-    {
-        value: "Carla Souza - Honorários de consulta",
-        clientName: "Carla Souza",
-        description: "Honorários de consulta",
-    },
-];
+
 
 export default function NewFinancialLaunchModal({
     onClose,
     onSave,
+    lookups,
+    error,
+    saving,
 }: NewFinancialLaunchModalProps) {
 
     const [formData, setFormData] = useState<NewFinancialLaunchData>({
@@ -70,7 +64,7 @@ export default function NewFinancialLaunchModal({
         plannedAmount: "",
         date: "",
         originDestination: "",
-        installmentNumber: "",
+        installmentCount: "",
         description: "",
     });
 
@@ -82,7 +76,7 @@ export default function NewFinancialLaunchModal({
     const contractDropdownRef = useRef<HTMLDivElement>(null);
 
     // categorias tipo de movimentação
-    const availableCategories = MOCK_CATEGORIES[formData.type];
+    const availableCategories = categoriesFor(lookups, formData.type);
 
     // fecha o modal e os menus
     useEffect(() => {
@@ -166,13 +160,12 @@ export default function NewFinancialLaunchModal({
             type: formData.type,
             category: formData.category,
             relatedContract: formData.relatedContract,
-            plannedAmount: Number(formData.plannedAmount),
-            date: formData.date,
+            plannedAmount: amountForApi(formData.plannedAmount),
+            date: dateForApi(formData.date),
             originDestination: formData.originDestination.trim(),
-            installmentNumber: formData.installmentNumber,
             description: formData.description.trim(),
             status: "pending",
-        });
+        }, Number(formData.installmentCount || 1));
     }
 
     return (
@@ -398,7 +391,7 @@ export default function NewFinancialLaunchModal({
                                         role="menu"
                                         aria-label="Contratações disponíveis"
                                     >
-                                        {MOCK_CONTRACTS.map((contract) => {
+                                        {lookups.contracts.map((contract) => {
                                             const isSelected =
                                                 formData.relatedContract === contract.value;
 
@@ -451,14 +444,13 @@ export default function NewFinancialLaunchModal({
 
                                 <input
                                     id="financial-create-value"
-                                    type="number"
-                                    min="0.01"
-                                    step="0.01"
+                                    type="text"
+                                    inputMode="numeric"
                                     value={formData.plannedAmount}
                                     onChange={(event) =>
                                         handleChange(
                                             "plannedAmount",
-                                            event.target.value
+                                            maskAmount(event.target.value, formData.plannedAmount)
                                         )
                                     }
                                     placeholder="0,00"
@@ -478,9 +470,11 @@ export default function NewFinancialLaunchModal({
                                 type="text"
                                 inputMode="numeric"
                                 value={formData.date}
-                                onChange={(event) =>
-                                    handleChange("date", event.target.value)
-                                }
+                                onChange={(event) => {
+                                    const date = maskDate(event.target.value);
+                                    event.currentTarget.setCustomValidity(invalidDate(date) ? "Informe uma data válida." : "");
+                                    handleChange("date", date);
+                                }}
                                 placeholder="dd/mm/aaaa"
                                 pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
                                 maxLength={10}
@@ -512,21 +506,18 @@ export default function NewFinancialLaunchModal({
                         {/* número da parcela */}
                         <div className="financial-create-field">
                             <label htmlFor="financial-create-installment">
-                                Nº da parcela (opcional)
+                                Número de parcelas (opcional)
                             </label>
 
                             <input
                                 id="financial-create-installment"
                                 type="number"
                                 min="1"
-                                value={formData.installmentNumber}
-                                onChange={(event) =>
-                                    handleChange(
-                                        "installmentNumber",
-                                        event.target.value
-                                    )
-                                }
-                                placeholder="Ex.: 1"
+                                value={formData.installmentCount}
+                                max="120"
+                                step="1"
+                                placeholder="1"
+                                onChange={(event) => handleChange("installmentCount", event.target.value)}
                             />
                         </div>
 
@@ -568,7 +559,7 @@ export default function NewFinancialLaunchModal({
                         </button>
 
                         <button
-                            type="submit"
+                            type="submit" disabled={saving}
                             className="financial-create-save"
                         >
                             Salvar lançamento
@@ -576,9 +567,12 @@ export default function NewFinancialLaunchModal({
 
                     </div>
 
+                    {error && <p role="alert">{error}</p>}
                 </form>
 
             </section>
         </div>
     );
 }
+
+type LaunchSettlement = { settledAmount: number; remainingAmount: number };

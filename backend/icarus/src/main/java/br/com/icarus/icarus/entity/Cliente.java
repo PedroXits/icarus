@@ -33,6 +33,12 @@ public class Cliente {
     @Column(name = "atualizado_em", nullable = false)
     private Instant atualizadoEm;
 
+    private Boolean ativo;
+
+    public Boolean getAtivo() { return ativo; }
+
+    public void setAtivo(Boolean ativo) { this.ativo = ativo; }
+
     @PrePersist
     public void antesDeSalvar(){
         Instant agora = Instant.now();

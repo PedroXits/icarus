@@ -5,9 +5,11 @@ export interface Client {
     cpf: string;
     phone: string;
     email: string;
-    processCount: number;
-    status: "active" | "inactive";
+    processCount: number | null;
+    status: "active" | "inactive" | "unknown";
     registeredAt: string;
+    registeredTimestamp?: string;
     observations: string;
     updatedAt: string;
+    updatedTimestamp?: string;
 }

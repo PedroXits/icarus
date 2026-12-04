@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -81,6 +82,13 @@ public class ClienteController {
             LocalDate fim
     ) {
         return clienteService.buscarPorPeriodo(inicio, fim);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(@PathVariable Integer id) {
+        clienteService.excluir(id);
     }
 
     // ATUALIZAR CLIENTE

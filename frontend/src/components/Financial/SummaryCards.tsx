@@ -1,37 +1,41 @@
 import { CircleDollarSign, CreditCard, Wallet, FileText } from "lucide-react";
 
+import type { FinancialOverview } from "../../services/financialService";
 import "./SummaryCards.css";
 
 // mock indicadores do financeiro
 const summaryItems = [
     {
         title: "Receitas no mês",
-        value: "R$ 24.500,00",
         icon: CircleDollarSign,
     },
     {
         title: "Despesas no mês",
-        value: "R$ 6.750,00",
         icon: CreditCard,
     },
     {
         title: "Saldo do mês",
-        value: "R$ 17.750,00",
         icon: Wallet,
     },
     {
         title: "Total de lançamentos",
-        value: "42",
         icon: FileText,
     }
 ];
 
-export default function SummaryCards() {
+export default function SummaryCards({ overview, count }: { overview: FinancialOverview | null; count: number }) {
+    const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const values = [
+        overview && currency.format(overview.summary.entradas),
+        overview && currency.format(overview.summary.saidas),
+        overview && currency.format(overview.summary.resultadoPeriodo),
+        count,
+    ];
     return (
         <section className="financial-summary-cards">
 
             {/* percorre os indicadores e cria um cartão para cada um */}
-            {summaryItems.map((item) => {
+            {summaryItems.map((item, index) => {
                 const Icon = item.icon;
 
                 return (
@@ -52,7 +56,7 @@ export default function SummaryCards() {
 
                         {/* valor do indicador */}
                         <strong className="financial-summary-card-value">
-                            {item.value}
+                            {values[index] ?? "—"}
                         </strong>
 
                         {/* ícone decorativo de fundo */}

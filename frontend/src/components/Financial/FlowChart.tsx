@@ -27,64 +27,27 @@ type FlowData = {
 };
 
 // mock do fluxo financeiro
-const chartData: FlowData[] = [
-    {
-        month: "Jun",
-        revenueRealized: 14000,
-        expensesRealized: 5000,
-        revenueForecast: 16000,
-        expensesForecast: 7000,
-    },
-    {
-        month: "Jul",
-        revenueRealized: 18000,
-        expensesRealized: 6500,
-        revenueForecast: 22500,
-        expensesForecast: 9000,
-    },
-    {
-        month: "Ago",
-        revenueRealized: 15500,
-        expensesRealized: 6000,
-        revenueForecast: 19500,
-        expensesForecast: 9000,
-    },
-    {
-        month: "Set",
-        revenueRealized: 23000,
-        expensesRealized: 9500,
-        revenueForecast: 28000,
-        expensesForecast: 12000,
-    },
-    {
-        month: "Out",
-        revenueRealized: 21000,
-        expensesRealized: 8000,
-        revenueForecast: 33000,
-        expensesForecast: 14000,
-    },
-    {
-        month: "Nov",
-        revenueRealized: 38000,
-        expensesRealized: 8500,
-        revenueForecast: 45000,
-        expensesForecast: 18000,
-    },
-];
+function getChartMax(data: FlowData[]) {
+    const largest = Math.max(0, ...data.flatMap((item) => [
+        item.revenueRealized, item.expensesRealized, item.revenueForecast, item.expensesForecast,
+    ]));
+    return Math.max(5000, Math.ceil(largest / 5000) * 5000);
+}
 
 // limites e posições do gráfico
 const chartTop = 30;
 const chartBottom = 190;
-const chartMaxValue = 50000;
 
 // posições horizontais dos meses
 const chartPositions = [90, 196, 302, 408, 514, 620];
 
 // posições e valores das linhas horizontais
-const chartTicks = [5, 4, 3, 2, 1, 0].map((level) => ({
-    value: 10000 * level,
+function getChartTicks(max: number) {
+    return [5, 4, 3, 2, 1, 0].map((level) => ({
+    value: max / 5 * level,
     y: chartTop + ((5 - level) / 5) * (chartBottom - chartTop),
-}));
+    }));
+}
 
 // opções de visualização do gráfico
 const chartViews: { label: string; value: ChartView }[] = [
@@ -148,17 +111,17 @@ const seriesByView: Record<ChartView, ChartSeries[]> = {
 };
 
 // converte os valores financeiros em posições verticais
-function getY(value: number) {
+function getY(value: number, chartMaxValue: number) {
     return chartBottom - (
         (value / chartMaxValue) * (chartBottom - chartTop)
     );
 }
 
 // cria os pontos de cada linha
-function getPoints(key: SeriesKey) {
+function getPoints(key: SeriesKey, chartData: FlowData[], max: number) {
     return chartData.map((item, index) => ({
         x: chartPositions[index],
-        y: getY(item[key]),
+        y: getY(item[key], max),
     }));
 }
 
@@ -171,6 +134,7 @@ function getLine(points: { x: number; y: number }[]) {
 
 // cria a área preenchida abaixo da linha
 function getArea(points: { x: number; y: number }[]) {
+    if (!points.length) return "";
     return [
         `M ${points[0].x} ${chartBottom}`,
         ...points.map((point) => `L ${point.x} ${point.y}`),
@@ -179,7 +143,9 @@ function getArea(points: { x: number; y: number }[]) {
     ].join(" ");
 }
 
-export default function FlowChart() {
+export default function FlowChart({ chartData }: { chartData: FlowData[] }) {
+    const max = getChartMax(chartData);
+    const chartTicks = getChartTicks(max);
 
     // visualização selecionada
     const [selectedView, setSelectedView] =
@@ -194,7 +160,7 @@ export default function FlowChart() {
     );
 
     const revenuePoints = revenueSeries
-        ? getPoints(revenueSeries.key)
+        ? getPoints(revenueSeries.key, chartData, max)
         : [];
 
     const showRevenueArea = selectedView !== "comparativo";
@@ -303,7 +269,7 @@ export default function FlowChart() {
                     {/* linhas e pontos das séries financeiras */}
                     {visibleSeries.map((series) => {
 
-                        const points = getPoints(series.key);
+                        const points = getPoints(series.key, chartData, max);
 
                         return (
                             <g key={series.key}>

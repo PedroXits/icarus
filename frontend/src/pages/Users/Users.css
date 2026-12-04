@@ -1,0 +1,26 @@
+dialog.user-dialog {
+    margin: auto;
+    width: min(620px, calc(100% - 32px));
+}
+.user-dialog::backdrop {
+    background: rgba(36, 21, 18, 0.48);
+    backdrop-filter: blur(2px);
+}
+.user-details { margin: 24px 0; }
+.user-details dt { color: #756b68; }
+.user-details dd { margin: 5px 0 12px; overflow-wrap: anywhere; }
+
+.user-password-field { position: relative; }
+.user-password-field input { width: 100%; padding-right: 44px; }
+.user-password-field button {
+    position: absolute;
+    inset: 2px 2px 2px auto;
+    width: 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #7A410E;
+    cursor: pointer;
+}

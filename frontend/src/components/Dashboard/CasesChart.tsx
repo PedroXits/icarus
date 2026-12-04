@@ -1,4 +1,5 @@
 import { ChartPie } from "lucide-react";
+import type { Contract } from "../../services/contractService";
 
 import "./CasesChart.css";
 
@@ -6,22 +7,36 @@ import "./CasesChart.css";
 const caseStatuses = [
     {
         title: "Em andamento",
-        percentage: 50,
+        status: "em_andamento",
+        fill: "#5A151B",
         color: "in-progress",
     },
     {
-        title: "Aguardando ação",
-        percentage: 30,
+        title: "Cancelados",
+        status: "cancelada",
+        fill: "#D9A653",
         color: "waiting",
     },
     {
         title: "Concluídos",
-        percentage: 20,
+        status: "concluida",
+        fill: "#F0DEC7",
         color: "completed",
     },
 ];
 
-export default function CasesChart() {
+export default function CasesChart({ contracts }: { contracts?: Contract[] }) {
+    const total = contracts?.length;
+    const statuses = caseStatuses.map((item) => {
+        const count = contracts?.filter(({ status }) => status === item.status).length ?? 0;
+        const percentage = total ? count / total * 100 : 0;
+        return { ...item, percentage };
+    });
+    const segments = statuses.flatMap(({ fill, percentage }, index) => {
+        const start = statuses.slice(0, index).reduce((sum, item) => sum + item.percentage, 0);
+        return percentage > 0 ? [`${fill} ${start}% ${start + percentage}%`] : [];
+    });
+    const background = total ? `conic-gradient(${segments.join(", ")})` : "#F0DEC7";
     return (
         <section className="cases-chart-card">
 
@@ -37,18 +52,19 @@ export default function CasesChart() {
                 <div
                     className="cases-chart-donut"
                     role="img"
-                    aria-label="16 casos: 50% em andamento, 30% aguardando ação e 20% concluídos"
+                    aria-label={total === undefined ? "Dados de casos indisponíveis" : `${total} casos`}
+                    style={{ background }}
                 >
                     {/* informações exibidas no centro do gráfico */}
                     <div className="cases-chart-center">
-                        <strong>16</strong>
+                        <strong>{total ?? "—"}</strong>
                         <span>Casos</span>
                     </div>
                 </div>
 
                 {/* legenda do gráfico */}
                 <ul className="cases-chart-legend">
-                    {caseStatuses.map((status) => (
+                    {statuses.map((status) => (
                         <li key={status.title}>
 
                             <span
@@ -56,7 +72,7 @@ export default function CasesChart() {
                             ></span>
 
                             <span className="cases-chart-label">
-                                {status.title} ({status.percentage}%)
+                                {status.title} ({total === undefined ? "—" : Math.round(status.percentage) + "%"})
                             </span>
 
                         </li>

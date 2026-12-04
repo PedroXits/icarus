@@ -7,87 +7,14 @@ import LaunchEditModal from "./LaunchEditModal";
 import RegisterPaymentModal, { type RegisterPaymentData } from "./RegisterPaymentModal";
 import CancelLaunchModal from "./CancelLaunchModal";
 
+import { cancelLaunch as cancelLaunchRequest, listLaunches, loadFinancialLookups, registerPayment, saveLaunch, type FinancialLookups } from "../../services/financialService";
+
 import "./FinancialTable.css";
 
 type MovementTypeFilter = "all" | MovementType;
 
-type RegisteredPayment = RegisterPaymentData & {
-    launchId: number;
-};
-
 // mock dos lançamentos financeiros
-const initialFinancialLaunches: FinancialLaunch[] = [
-    {
-        id: 1,
-        date: "10/02/2026",
-        description: "Honorários contratuais",
-        category: "Honorários",
-        originDestination: "João Santos",
-        type: "entrada",
-        plannedAmount: 2400,
-        status: "pending",
-    },
-    {
-        id: 2,
-        date: "28/02/2026",
-        description: "Aluguel do escritório",
-        category: "Aluguel",
-        originDestination: "Imobiliária",
-        type: "saida",
-        plannedAmount: 1800,
-        status: "pending",
-    },
-    {
-        id: 3,
-        date: "15/03/2026",
-        description: "Honorários de consulta",
-        category: "Honorários",
-        originDestination: "Carla Souza",
-        type: "entrada",
-        plannedAmount: 1500,
-        status: "partial",
-    },
-    {
-        id: 4,
-        date: "20/03/2026",
-        description: "Honorários contratuais",
-        category: "Honorários",
-        originDestination: "Lucas Ferreira",
-        type: "entrada",
-        plannedAmount: 1800,
-        status: "paid",
-    },
-    {
-        id: 5,
-        date: "02/04/2026",
-        description: "Honorários contratuais",
-        category: "Honorários",
-        originDestination: "Luísa Almeida",
-        type: "entrada",
-        plannedAmount: 3200,
-        status: "pending",
-    },
-    {
-        id: 6,
-        date: "10/04/2026",
-        description: "Honorários de consulta",
-        category: "Honorários",
-        originDestination: "Elouise Brandão",
-        type: "entrada",
-        plannedAmount: 1200,
-        status: "paid",
-    },
-    {
-        id: 7,
-        date: "12/04/2026",
-        description: "Honorários contratuais",
-        category: "Honorários",
-        originDestination: "Robson Alves",
-        type: "entrada",
-        plannedAmount: 2000,
-        status: "pending",
-    },
-];
+const initialFinancialLaunches: FinancialLaunch[] = [];
 
 // opções de filtro por tipo de movimentação
 const typeOptions: {
@@ -108,6 +35,7 @@ const statusLabels: Record<FinancialLaunch["status"], string> = {
     partial: "Parcial",
     paid: "Pago",
     cancelled: "Cancelado",
+    overdue: "Atrasado",
 };
 
 // formata os valores financeiros em reais
@@ -126,14 +54,64 @@ function normalizeText(value: string) {
         .replace(/[\u0300-\u036f]/g, "");
 }
 
-export default function FinancialTable() {
+export default function FinancialTable({ period, onPeriodChange, onChange, onCount }: {
+    period: string;
+    onChange: () => void;
+    onCount: (count: number) => void;
+    onPeriodChange: (period: string) => void;
+}) {
+    const savedLaunchId = useRef<number | null>(null);
+    const [requestedPage, setCurrentPage] = useState(() => {
+        const saved = Number(sessionStorage.getItem("icarus.financeiro.pagina"));
+        return Number.isSafeInteger(saved) && saved > 0 ? saved : 1;
+    });
+    useEffect(() => {
+        sessionStorage.setItem("icarus.financeiro.pagina", String(requestedPage));
+    }, [requestedPage]);
+    const [lookups, setLookups] = useState<FinancialLookups | null>(null);
+    const [revision, setRevision] = useState(0);
+    const [error, setError] = useState("");
+    const [saving, setSaving] = useState(false);
 
     const [financialLaunches, setFinancialLaunches] =
         useState<FinancialLaunch[]>(initialFinancialLaunches);
 
-    const [searchTerm, setSearchTerm] = useState("");
+    useEffect(() => {
+        let active = true;
+        loadFinancialLookups().then((data) => {
+            if (active) setLookups(data);
+        }).catch((cause: Error) => {
+            if (active) setError(cause.message);
+        });
+        return () => { active = false; };
+    }, [revision]);
 
-    const [currentPage, setCurrentPage] = useState(1);
+    useEffect(() => {
+        if (!lookups) return;
+        let active = true;
+        listLaunches(period, lookups).then((data) => {
+            if (active) {
+                setFinancialLaunches(data);
+                onCount(data.length);
+                if (savedLaunchId.current !== null) {
+                    const index = data.findIndex((launch) => launch.id === savedLaunchId.current);
+                    if (index >= 0) {
+                        setCurrentPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
+                        savedLaunchId.current = null;
+                    }
+                }
+            }
+        }).catch((cause: Error) => {
+            if (active) {
+                setFinancialLaunches([]);
+                setError(cause.message);
+            }
+        });
+        return () => { active = false; };
+    }, [lookups, period, onCount]);
+
+
+    const [searchTerm, setSearchTerm] = useState("");
 
     const [typeFilter, setTypeFilter] =
         useState<MovementTypeFilter>("all");
@@ -157,9 +135,6 @@ export default function FinancialTable() {
 
     const [cancelLaunch, setCancelLaunch] =
         useState<FinancialLaunch | null>(null);
-
-    const [registeredPayments, setRegisteredPayments] =
-        useState<RegisteredPayment[]>([]);
 
     const [openActionMenuId, setOpenActionMenuId] =
         useState<number | null>(null);
@@ -256,9 +231,12 @@ export default function FinancialTable() {
         };
     }, []);
 
-    useEffect(() => {
+    const filterKey = JSON.stringify([searchTerm, typeFilter, categoryFilter, period]);
+    const [previousFilter, setPreviousFilter] = useState(filterKey);
+    if (previousFilter !== filterKey) {
+        setPreviousFilter(filterKey);
         setCurrentPage(1);
-    }, [searchTerm, typeFilter, categoryFilter]);
+    }
 
     // ajusta a rolagem para deixar as opções do menu visíveis ao abri-lo
     useEffect(() => {
@@ -273,109 +251,54 @@ export default function FinancialTable() {
         });
     }, [openActionMenuId]);
 
+    async function persist<T>(action: () => Promise<T>, close: (result: T) => void) {
+        if (saving) return;
+        setSaving(true);
+        setError("");
+        try {
+            const result = await action();
+            close(result);
+            setRevision((current) => current + 1);
+            onChange();
+        } catch (cause) {
+            setError((cause as Error).message);
+        } finally {
+            setSaving(false);
+        }
+    }
+
     // cadastra um novo lançamento na tabela
-    function handleCreateLaunch(newLaunch: Omit<FinancialLaunch, "id">) {
-
+    function handleCreateLaunch(launch: Omit<FinancialLaunch, "id">, installmentCount: number) {
         // gera um ID para o novo lançamento
-        setFinancialLaunches((currentLaunches) => {
-            const nextId = currentLaunches.reduce(
-                (highestId, launch) => Math.max(highestId, launch.id),
-                0
-            ) + 1;
-
-            return [
-                {
-                    ...newLaunch,
-                    id: nextId,
-                },
-                ...currentLaunches,
-            ];
+        if (lookups) void persist(() => saveLaunch(launch, lookups, undefined, installmentCount), (saved) => {
+            savedLaunchId.current = saved.id;
+            onPeriodChange(saved.dataPrevista.slice(0, 7));
+            setSearchTerm("");
+            setTypeFilter("all");
+            setCategoryFilter("all");
+            setIsNewLaunchModalOpen(false);
+            setCurrentPage(1);
         });
-
-        setIsNewLaunchModalOpen(false);
-        setCurrentPage(1);
     }
 
     // atualiza um lançamento existente na tabela
-    function handleUpdateLaunch(updatedLaunch: FinancialLaunch) {
-        setFinancialLaunches((currentLaunches) =>
-            currentLaunches.map((launch) =>
-                launch.id === updatedLaunch.id ? updatedLaunch : launch
-            )
-        );
-
-        setEditingLaunch(null);
+    function handleUpdateLaunch(launch: FinancialLaunch) {
+        if (lookups) void persist(() => saveLaunch(launch, lookups, launch.id), () => setEditingLaunch(null));
     }
 
     // registra um pagamento ou recebimento do lançamento
     function handleRegisterPayment(payment: RegisterPaymentData) {
-        if (!paymentLaunch) {
-            return;
-        }
-
-        const newPayment: RegisteredPayment = {
-            ...payment,
-            launchId: paymentLaunch.id,
-        };
-
-        const updatedPayments = [...registeredPayments, newPayment];
-
-        setRegisteredPayments(updatedPayments);
-
+        if (!paymentLaunch) return;
         // calcula os pagamentos registrados
-        const launchPayments = updatedPayments.filter(
-            (registeredPayment) => registeredPayment.launchId === paymentLaunch.id
-        );
-
-        const totalRegistered = launchPayments.reduce(
-            (total, registeredPayment) => total + registeredPayment.value,
-            0
-        );
-
-        const alreadyHadRegisteredPayment = registeredPayments.some(
-            (registeredPayment) => registeredPayment.launchId === paymentLaunch.id
-        );
-
+        void persist(() => registerPayment(paymentLaunch.id, payment), () => {
         // atualiza a situação quando o histórico de pagamentos é conhecido
-        if (paymentLaunch.status === "pending" || alreadyHadRegisteredPayment) {
-            const updatedStatus =
-                totalRegistered >= paymentLaunch.plannedAmount
-                    ? "paid"
-                    : "partial";
-
-            setFinancialLaunches((currentLaunches) =>
-                currentLaunches.map((launch) =>
-                    launch.id === paymentLaunch.id
-                        ? { ...launch, status: updatedStatus }
-                        : launch
-                )
-            );
-        }
-
-        setPaymentLaunch(null);
+            setPaymentLaunch(null);
+        });
     }
 
     // cancela um lançamento pendente ou parcial na tabela
-    function handleCancelLaunch() {
-        if (!cancelLaunch) {
-            return;
-        }
-
-        setFinancialLaunches((currentLaunches) =>
-            currentLaunches.map((launch) => {
-                if (launch.id !== cancelLaunch.id) {
-                    return launch;
-                }
-
-                if (launch.status !== "pending" && launch.status !== "partial") {
-                    return launch;
-                }
-
-                return { ...launch, status: "cancelled" };
-            })
-        );
-
-        setCancelLaunch(null);
+    function handleCancelLaunch(reason: string) {
+        if (cancelLaunch) void persist(() => cancelLaunchRequest(cancelLaunch.id, reason), () => setCancelLaunch(null));
     }
 
     const totalPages = Math.max(
@@ -383,6 +306,7 @@ export default function FinancialTable() {
         Math.ceil(filteredLaunches.length / ITEMS_PER_PAGE)
     );
 
+    const currentPage = Math.min(requestedPage, totalPages);
     const firstIndex = (currentPage - 1) * ITEMS_PER_PAGE;
 
     const currentLaunches = filteredLaunches.slice(
@@ -401,6 +325,7 @@ export default function FinancialTable() {
     return (
         <>
             <section className="financial-launch-table-card">
+                {error && !paymentLaunch && <p role="alert">{error}</p>}
 
                 {/* cabeçalho da tabela */}
                 <div className="financial-launch-table-header">
@@ -566,6 +491,7 @@ export default function FinancialTable() {
                         <button
                             type="button"
                             className="financial-new-launch-button"
+                            disabled={!lookups}
                             onClick={() => setIsNewLaunchModalOpen(true)}
                         >
                             <Plus size={20} strokeWidth={2} />
@@ -601,7 +527,7 @@ export default function FinancialTable() {
                                         {/* data prevista */}
                                         <td>
                                             <span className="financial-launch-date">
-                                                {launch.date}
+                                                {launch.date.split("-").reverse().join("/")}
                                             </span>
                                         </td>
 
@@ -717,8 +643,8 @@ export default function FinancialTable() {
                                                                     role="menuitem"
                                                                     className="financial-launch-more-option"
                                                                     onClick={() => {
-                                                                        setPaymentLaunch(launch);
-                                                                        setOpenActionMenuId(null);
+                                                                        setError("");
+                                                                        setPaymentLaunch(launch); setOpenActionMenuId(null);
                                                                     }}
                                                                 >
                                                                     <WalletCards size={17} />
@@ -731,7 +657,7 @@ export default function FinancialTable() {
                                                                 </button>
                                                             )}
 
-                                                            {(launch.status === "pending" || launch.status === "partial") && (
+                                                            {(launch.status === "pending" || launch.status === "partial" || launch.status === "overdue") && (
                                                                 <button
                                                                     type="button"
                                                                     role="menuitem"
@@ -787,7 +713,7 @@ export default function FinancialTable() {
                                 type="button"
                                 className="financial-launch-page-arrow"
                                 onClick={() =>
-                                    setCurrentPage((page) => Math.max(1, page - 1))
+                                    setCurrentPage(Math.max(1, currentPage - 1))
                                 }
                                 disabled={currentPage === 1}
                                 aria-label="Página anterior"
@@ -819,9 +745,7 @@ export default function FinancialTable() {
                                 type="button"
                                 className="financial-launch-page-arrow"
                                 onClick={() =>
-                                    setCurrentPage((page) =>
-                                        Math.min(totalPages, page + 1)
-                                    )
+                                    setCurrentPage(Math.min(totalPages, currentPage + 1))
                                 }
                                 disabled={currentPage === totalPages}
                                 aria-label="Próxima página"
@@ -837,8 +761,11 @@ export default function FinancialTable() {
             </section>
 
             {/* modal para cadastrar novo lançamento */}
-            {isNewLaunchModalOpen && (
+            {isNewLaunchModalOpen && lookups && (
                 <NewFinancialLaunchModal
+                    lookups={lookups}
+                    error={error}
+                    saving={saving}
                     onClose={() => setIsNewLaunchModalOpen(false)}
                     onSave={handleCreateLaunch}
                 />
@@ -848,13 +775,17 @@ export default function FinancialTable() {
             {selectedLaunch && (
                 <LaunchDetailsModal
                     launch={selectedLaunch}
+                    contractLabel={lookups?.contracts.find((contract) => contract.value === selectedLaunch.relatedContract)?.description}
                     onClose={() => setSelectedLaunch(null)}
                 />
             )}
 
             {/* modal para editar lançamento */}
-            {editingLaunch && (
+            {editingLaunch && lookups && (
                 <LaunchEditModal
+                    lookups={lookups}
+                    error={error}
+                    saving={saving}
                     launch={editingLaunch}
                     onClose={() => setEditingLaunch(null)}
                     onSave={handleUpdateLaunch}
@@ -864,7 +795,9 @@ export default function FinancialTable() {
             {/* modal para registrar pagamento ou recebimento */}
             {paymentLaunch && (
                 <RegisterPaymentModal
-                    launch={paymentLaunch}
+                    launch={paymentLaunch} onReview={() => setError("")}
+                    error={error}
+                    saving={saving}
                     onClose={() => setPaymentLaunch(null)}
                     onSave={handleRegisterPayment}
                 />
@@ -874,6 +807,8 @@ export default function FinancialTable() {
             {cancelLaunch && (
                 <CancelLaunchModal
                     launch={cancelLaunch}
+                    error={error}
+                    saving={saving}
                     onClose={() => setCancelLaunch(null)}
                     onConfirm={handleCancelLaunch}
                 />

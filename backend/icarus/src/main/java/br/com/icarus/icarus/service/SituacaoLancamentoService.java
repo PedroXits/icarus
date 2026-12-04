@@ -194,7 +194,7 @@ public class SituacaoLancamentoService {
 
         // Existe saldo pendente e o prazo venceu
 
-        if (dataPrevista.isBefore(hoje)) {
+        if (dataPrevista.isBefore(hoje) && valorRealizado.signum() == 0) {
             return SituacaoLancamento.atrasado;
         }
 

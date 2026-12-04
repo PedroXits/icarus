@@ -412,3 +412,16 @@
 .financial-payment-save:hover {
     background-color: #6B1C23;
 }
+dialog.payment-balance-alert {
+    margin: auto;
+    width: min(440px, calc(100% - 32px));
+}
+
+.payment-balance-alert::backdrop {
+    background-color: rgba(36, 21, 18, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+.payment-balance-alert .client-delete-content h2 {
+    color: #8a2720;
+}

@@ -1,34 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { ChartNoAxesColumn, TrendingUp, TrendingDown, Equal, ChevronDown, Check } from "lucide-react";
 
+import { loadFinancialSummary, periodQuery } from "../../services/financialService";
 import "./FinancialSummary.css";
 
 // mock valores financeiros para cada período
 const financialPeriods = {
-    currentMonth: {
-        label: "Este mês",
-        revenue: "R$ 30.500,00",
-        expenses: "R$ 4.200,00",
-        balance: "R$ 26.300,00"
-    },
-    previousMonth: {
-        label: "Mês anterior",
-        revenue: "R$ 21.800,00",
-        expenses: "R$ 8.200,00",
-        balance: "R$ 13.600,00",
-    },
-    lastThreeMonths: {
-        label: "Últimos 3 meses",
-        revenue: "R$ 68.400,00",
-        expenses: "R$ 22.150,00",
-        balance: "R$ 46.250,00",
-    },
-    currentYear: {
-        label: "Este ano",
-        revenue: "R$ 185.000,00",
-        expenses: "R$ 65.000,00",
-        balance: "R$ 120.000,00",
-    }
+    currentMonth: { label: "Este mês", offset: 0 },
+    previousMonth: { label: "Mês anterior", offset: -1 },
+    lastThreeMonths: { label: "Últimos 3 meses", offset: -2 },
+    currentYear: { label: "Este ano", offset: 0 },
 };
 
 // opções disponíveis no filtro
@@ -41,7 +22,11 @@ const periodOptions: { value: PeriodKey; label: string }[] = [
     { value: "currentYear", label: "Este ano" }
 ];
 
-export default function FinancialSummary() {
+export default function FinancialSummary({ onMonthlyRevenue }: { onMonthlyRevenue: (value: number) => void }) {
+    const [currentMonth, setCurrentMonth] = useState<Awaited<ReturnType<typeof loadFinancialSummary>>>();
+    const [result, setResult] = useState<{ period: PeriodKey; data: Awaited<ReturnType<typeof loadFinancialSummary>> }>();
+    const [loadError, setLoadError] = useState("");
+
 
     const [selectedPeriod, setSelectedPeriod] =
         useState<PeriodKey>("currentMonth");
@@ -67,24 +52,61 @@ export default function FinancialSummary() {
         };
     }, []);
 
+    useEffect(() => {
+        let active = true;
+        const now = new Date();
+        const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        const query = periodQuery(month);
+        void loadFinancialSummary(month + "-01", query.get("fim")!).then((data) => {
+            if (active) {
+                setCurrentMonth(data);
+                onMonthlyRevenue(data.entradas);
+            }
+        }).catch((error: Error) => { if (active) setLoadError(error.message); });
+        return () => { active = false; };
+    }, [onMonthlyRevenue]);
+
+    useEffect(() => {
+        if (selectedPeriod === "currentMonth") return;
+        let active = true;
+        const now = new Date();
+        const start = selectedPeriod === "currentYear"
+            ? new Date(now.getFullYear(), 0, 1)
+            : new Date(now.getFullYear(), now.getMonth() + financialPeriods[selectedPeriod].offset, 1);
+        const end = selectedPeriod === "previousMonth" ? start : now;
+        const key = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+        const bounds = periodQuery(key(end));
+        void loadFinancialSummary(key(start) + "-01", bounds.get("fim")!).then((data) => {
+            if (active) {
+                setResult({ period: selectedPeriod, data });
+                setLoadError("");
+            }
+        }).catch((error: Error) => { if (active) setLoadError(error.message); });
+        return () => { active = false; };
+    }, [selectedPeriod]);
+
     const currentData = financialPeriods[selectedPeriod];
+    const totals = selectedPeriod === "currentMonth" ? currentMonth :
+        result?.period === selectedPeriod ? result.data : undefined;
+    const currency = (value?: number) =>
+        value?.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) ?? "—";
 
     const financialItems = [
         {
             title: "Receitas",
-            value: currentData.revenue,
+            value: currency(totals?.entradas),
             icon: TrendingUp,
             color: "income",
         },
         {
             title: "Despesas",
-            value: currentData.expenses,
+            value: currency(totals?.saidas),
             icon: TrendingDown,
             color: "expense",
         },
         {
             title: "Saldo",
-            value: currentData.balance,
+            value: currency(totals?.resultadoPeriodo),
             icon: Equal,
             color: "balance",
         },
@@ -150,6 +172,7 @@ export default function FinancialSummary() {
 
             {/* indicadores financeiros */}
             <div className="financial-summary-content">
+                {loadError && <p role="alert">{loadError}</p>}
 
                 {financialItems.map((item) => {
                     const Icon = item.icon;

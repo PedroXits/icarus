@@ -45,8 +45,13 @@ public class AuthService {
             );
         }
 
+        return emitirParaContaAtiva(email);
+    }
+
+    public String emitirParaContaAtiva(String email) {
         Usuario usuario = usuarioRepository
                 .findByEmailIgnoreCase(email.trim())
+                .filter(Usuario::isAtivo)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "E-mail ou senha inválidos"

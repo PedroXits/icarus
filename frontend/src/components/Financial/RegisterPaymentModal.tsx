@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { X, ChevronDown, Check } from "lucide-react";
+import { X, ChevronDown, Check, TriangleAlert } from "lucide-react";
 
 import type { FinancialLaunch } from "./NewFinancialLaunchModal";
 
+import { maskAmount, amountForApi, maskDate, dateForApi, invalidDate } from "./launchFields";
 import "./RegisterPaymentModal.css";
-
+import "../Clients/DeleteModal.css";
 export type RegisterPaymentData = {
     value: number;
     date: string;
@@ -13,11 +14,13 @@ export type RegisterPaymentData = {
 };
 
 interface RegisterPaymentModalProps {
+    onReview: () => void;
     launch: FinancialLaunch;
+    error: string;
+    saving: boolean;
     onClose: () => void;
     onSave: (payment: RegisterPaymentData) => void;
 }
-
 const PAYMENT_METHODS = [
     "PIX",
     "Boleto",
@@ -26,8 +29,10 @@ const PAYMENT_METHODS = [
 
 export default function RegisterPaymentModal({
     launch,
+    error,
+    saving,
     onClose,
-    onSave,
+    onSave, onReview,
 }: RegisterPaymentModalProps) {
 
     const [formData, setFormData] = useState({
@@ -39,8 +44,8 @@ export default function RegisterPaymentModal({
 
     const [isPaymentMethodOpen, setIsPaymentMethodOpen] = useState(false);
 
+    const valueInput = useRef<HTMLInputElement>(null);
     const paymentMethodDropdownRef = useRef<HTMLDivElement>(null);
-
     // define o título conforme o tipo de movimentação
     const isEntry = launch.type === "entrada";
 
@@ -65,6 +70,7 @@ export default function RegisterPaymentModal({
         partial: "Parcial",
         paid: "Pago",
         cancelled: "Cancelado",
+        overdue: "Atrasado",
     };
 
     // fecha o modal e o menu de meios de pagamento
@@ -113,7 +119,7 @@ export default function RegisterPaymentModal({
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const paymentValue = Number(formData.value);
+        const paymentValue = amountForApi(formData.value);
 
         if (!paymentValue || paymentValue <= 0) {
             return;
@@ -121,7 +127,7 @@ export default function RegisterPaymentModal({
 
         onSave({
             value: paymentValue,
-            date: formData.date,
+            date: dateForApi(formData.date),
             paymentMethod: formData.paymentMethod,
             observations: formData.observations.trim(),
         });
@@ -223,15 +229,14 @@ export default function RegisterPaymentModal({
                                     <span>R$</span>
 
                                     <input
-                                        id="financial-payment-value"
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
+                                        id="financial-payment-value" ref={valueInput}
+                                        type="text"
+                                        inputMode="numeric"
                                         value={formData.value}
                                         onChange={(event) =>
                                             handleChange(
                                                 "value",
-                                                event.target.value
+                                                maskAmount(event.target.value, formData.value)
                                             )
                                         }
                                         placeholder="0,00"
@@ -251,9 +256,11 @@ export default function RegisterPaymentModal({
                                     type="text"
                                     inputMode="numeric"
                                     value={formData.date}
-                                    onChange={(event) =>
-                                        handleChange("date", event.target.value)
-                                    }
+                                    onChange={(event) => {
+                                        const date = maskDate(event.target.value);
+                                        event.currentTarget.setCustomValidity(invalidDate(date) ? "Informe uma data válida." : "");
+                                        handleChange("date", date);
+                                    }}
                                     placeholder="dd/mm/aaaa"
                                     pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
                                     maxLength={10}
@@ -378,7 +385,7 @@ export default function RegisterPaymentModal({
                         </button>
 
                         <button
-                            type="submit"
+                            type="submit" disabled={saving}
                             className="financial-payment-save"
                         >
                             Registrar {paymentAction}
@@ -386,9 +393,46 @@ export default function RegisterPaymentModal({
 
                     </div>
 
+                    {error === "O valor informado ultrapassa o saldo pendente" ? (
+                        <BalanceAlert message={error} onReview={() => {
+                            onReview();
+                            valueInput.current?.focus();
+                            valueInput.current?.select();
+                        }} />
+                    ) : error && <p role="alert">{error}</p>}
                 </form>
 
             </section>
         </div>
+    );
+}
+
+function BalanceAlert({ message, onReview }: { message: string; onReview: () => void }) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const element = dialog.current;
+        element?.showModal();
+        return () => element?.close();
+    }, []);
+
+    function review() {
+        dialog.current?.close();
+        onReview();
+    }
+
+    return (
+        <dialog ref={dialog} className="client-delete-modal payment-balance-alert" role="alertdialog"
+            aria-labelledby="payment-balance-title" aria-describedby="payment-balance-message"
+            onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}
+            onCancel={(event) => { event.preventDefault(); review(); }}>
+            <div className="client-delete-content">
+                <span className="client-delete-icon"><TriangleAlert size={26} aria-hidden="true" /></span>
+                <h2 id="payment-balance-title">Revise o valor</h2>
+                <p id="payment-balance-message">{message}</p>
+            </div>
+            <div className="client-delete-footer">
+                <button type="button" className="client-delete-confirm" onClick={review}>Revisar</button>
+            </div>
+        </dialog>
     );
 }

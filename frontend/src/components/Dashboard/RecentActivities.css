@@ -158,3 +158,28 @@
         transform: translateY(0);
     }
 }
+.activities-dialog {
+    width: min(620px, calc(100% - 32px));
+    max-height: 80vh;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #E6D6C7;
+    border-radius: 16px;
+    background: #FFFCF7;
+}
+.activities-dialog::backdrop { background: rgba(36, 21, 18, 0.48); }
+.activities-dialog-content { padding: 24px; }
+.activities-dialog .recent-activities-header button {
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: #F4E8DA;
+    color: #7A410E;
+    cursor: pointer;
+}
+@media (max-width: 500px) {
+    .activities-dialog .activity-item { grid-template-columns: auto minmax(0, 1fr); }
+    .activities-dialog .activity-date { grid-column: 2; white-space: normal; }
+}

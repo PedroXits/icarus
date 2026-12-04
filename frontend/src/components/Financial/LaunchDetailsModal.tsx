@@ -1,12 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-
+import { listLaunchPayments, type LaunchPayment } from "../../services/financialService";
 import type { FinancialLaunch } from "./NewFinancialLaunchModal";
 
 import "./LaunchDetailsModal.css";
 
 interface LaunchDetailsModalProps {
     launch: FinancialLaunch;
+    contractLabel?: string;
     onClose: () => void;
 }
 
@@ -16,6 +17,7 @@ const statusLabels: Record<FinancialLaunch["status"], string> = {
     partial: "Parcial",
     paid: "Pago",
     cancelled: "Cancelado",
+    overdue: "Atrasado",
 };
 
 // formata os valores financeiros em reais
@@ -28,6 +30,7 @@ function formatCurrency(value: number) {
 
 export default function LaunchDetailsModal({
     launch,
+    contractLabel,
     onClose,
 }: LaunchDetailsModalProps) {
 
@@ -126,7 +129,7 @@ export default function LaunchDetailsModal({
                     <strong>
                         {formatCurrency(launch.plannedAmount)}
                     </strong>
-
+                    {launch.status === "partial" && <PartialPayment launch={launch} />}
                 </div>
 
                 {/* informações do lançamento */}
@@ -136,7 +139,7 @@ export default function LaunchDetailsModal({
                         <span>Data prevista</span>
 
                         <strong>
-                            {launch.date || "Não informada"}
+                            {launch.date ? displayDate(launch.date) : "Não informada"}
                         </strong>
                     </div>
 
@@ -172,11 +175,11 @@ export default function LaunchDetailsModal({
                     <span>Contratação relacionada</span>
 
                     <strong>
-                        {launch.relatedContract || "Nenhuma contratação vinculada"}
+                        {contractLabel || launch.relatedContract || "Nenhuma contratação vinculada"}
                     </strong>
 
                 </div>
-
+                {(launch.status === "paid" || launch.status === "partial") && <PaymentCards key={launch.id} launch={launch} />}
                 {/* botões */}
                 <div className="launch-details-footer">
 
@@ -193,4 +196,61 @@ export default function LaunchDetailsModal({
             </section>
         </div>
     );
+}
+
+function PartialPayment({ launch }: { launch: FinancialLaunch }) {
+    if (launch.settledAmount == null || launch.remainingAmount == null) return null;
+    return (
+        <div className="launch-details-grid">
+            <div className="launch-details-field">
+                <span>{launch.type === "entrada" ? "Valor recebido" : "Valor pago"}</span>
+                <strong>{formatCurrency(launch.settledAmount)}</strong>
+            </div>
+            <div className="launch-details-field">
+                <span>Saldo pendente</span>
+                <strong>{formatCurrency(launch.remainingAmount)}</strong>
+            </div>
+        </div>
+    );
+}
+
+function displayDate(date: string) {
+    return date.split("-").reverse().join("/");
+}
+
+function PaymentCards({ launch }: { launch: FinancialLaunch }) {
+    const [payments, setPayments] = useState<LaunchPayment[]>();
+    const [error, setError] = useState("");
+    const [attempt, setAttempt] = useState(0);
+    const received = launch.type === "entrada";
+
+    useEffect(() => {
+        const controller = new AbortController();
+        listLaunchPayments(launch.id, controller.signal).then(items => {
+            if (!controller.signal.aborted) setPayments(items);
+        }).catch((cause: Error) => {
+            if (!controller.signal.aborted) setError(cause.message);
+        });
+        return () => controller.abort();
+    }, [launch.id, attempt]);
+
+    return <section className="launch-details-contract" aria-label={received ? "Recebimentos" : "Pagamentos"}>
+        <strong>{received ? "Recebimentos" : "Pagamentos"}</strong>
+        {error ? <div role="alert">{error} <button type="button" onClick={() => {
+            setError("");
+            setAttempt(value => value + 1);
+        }}>Tentar novamente</button></div> : !payments ? <span role="status">Carregando…</span>
+            : payments.length === 0 && <span>Nenhum registro encontrado para este lançamento.</span>}
+        {payments?.map(payment => <details className="launch-payment-card" key={payment.id}>
+            <summary>
+                {received ? "Recebido em " : "Pago em "}<time dateTime={payment.dataPagamento}>{displayDate(payment.dataPagamento)}</time>
+                {" · "}{formatCurrency(payment.valor)}
+                <span>Ver {received ? "recebimento" : "pagamento"}</span>
+            </summary>
+            <div className="launch-details-grid">
+                <div className="launch-details-field"><span>Meio de pagamento</span><strong>{payment.meioPagamento || "Não informado"}</strong></div>
+                <div className="launch-details-field"><span>Observações</span><strong>{payment.observacoes || "Nenhuma"}</strong></div>
+            </div>
+        </details>)}
+    </section>;
 }

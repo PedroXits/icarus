@@ -235,6 +235,7 @@ public class DashboardFinanceiroService {
                             - COALESCE(p.total_realizado, 0),
                             0
                         ) AS saldo_pendente,
+                        l.data_prevista < ? AND l.cancelado_em IS NULL AS vencido,
 
                         CASE
                             WHEN l.cancelado_em IS NOT NULL
@@ -244,7 +245,7 @@ public class DashboardFinanceiroService {
                                     >= l.valor_previsto
                                 THEN 'quitado'
 
-                            WHEN l.data_prevista < ?
+                            WHEN l.data_prevista < ? AND COALESCE(p.total_realizado, 0) = 0
                                 THEN 'atrasado'
 
                             WHEN COALESCE(p.total_realizado, 0) > 0
@@ -281,12 +282,12 @@ public class DashboardFinanceiroService {
 
                     COALESCE(SUM(saldo_pendente) FILTER (
                         WHERE tipo_movimento = 'entrada'
-                          AND situacao = 'atrasado'
+                          AND vencido
                     ), 0) AS recebimentos_atrasados,
 
                     COALESCE(SUM(saldo_pendente) FILTER (
                         WHERE tipo_movimento = 'saida'
-                          AND situacao = 'atrasado'
+                          AND vencido
                     ), 0) AS pagamentos_atrasados,
 
                     COUNT(*) FILTER (
@@ -334,6 +335,7 @@ public class DashboardFinanceiroService {
                 ),
                 Date.valueOf(inicio),
                 Date.valueOf(fim),
+                Date.valueOf(hoje),
                 Date.valueOf(hoje)
         );
     }

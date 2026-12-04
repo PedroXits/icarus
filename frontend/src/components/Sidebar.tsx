@@ -1,5 +1,6 @@
+import { limparAccessToken, sessionUser } from "../services/api";
 import { NavLink, useNavigate } from "react-router-dom";
-import { House, Users, Landmark, LogOut } from "lucide-react";
+import { House, Users, Landmark, LogOut, UserCog } from "lucide-react";
 import logoIcarus from "../assets/images/logo-icarus-branco.png";
 
 import "./Sidebar.css";
@@ -24,11 +25,12 @@ export default function Sidebar() {
         path: "/financial",
         icon: Landmark,
     },
-  ];
+    ...(sessionUser()?.perfil === "ADMIN" ? [{ title: "Usuários", path: "/users", icon: UserCog }] : [])];
 
   // botão de sair só volta para o login; passará a encerrar sessão quando houver uma integração
   function handleLogout() {
-    navigate("/");
+    limparAccessToken();
+    navigate("/", { replace: true });
   }
 
   return (

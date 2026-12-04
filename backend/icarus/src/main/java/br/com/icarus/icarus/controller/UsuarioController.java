@@ -78,6 +78,17 @@ public class UsuarioController {
         );
     }
 
+    @GetMapping
+    public List<UsuarioResponse> listarTodos() {
+        return usuarioService.listarTodos();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Integer id, Authentication authentication) {
+        usuarioService.excluir(id, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
     // LISTAR USUARIOS ATIVOS
 
     @GetMapping("/ativos")

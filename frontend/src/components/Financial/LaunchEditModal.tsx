@@ -1,7 +1,10 @@
+import { displayAmount, maskAmount, amountForApi, maskDate, dateForApi, invalidDate } from "./launchFields";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { X, ChevronDown, Check } from "lucide-react";
 
 import type { FinancialLaunch, MovementType } from "./NewFinancialLaunchModal";
+
+import { categoriesFor, type FinancialLookups } from "../../services/financialService";
 
 import "./LaunchEditModal.css";
 
@@ -17,30 +20,18 @@ type EditFinancialLaunchData = {
 };
 
 interface LaunchEditModalProps {
+    lookups: FinancialLookups;
+    error: string;
+    saving: boolean;
     launch: FinancialLaunch;
     onClose: () => void;
     onSave: (updatedLaunch: FinancialLaunch) => void;
 }
 
 // mock categorias
-const MOCK_CATEGORIES: Record<MovementType, string[]> = {
-    entrada: ["Honorários"],
-    saida: ["Aluguel"],
-};
 
 // mock contratações relacionadas
-const MOCK_CONTRACTS = [
-    {
-        value: "João Santos - Honorários contratuais",
-        clientName: "João Santos",
-        description: "Honorários contratuais",
-    },
-    {
-        value: "Carla Souza - Honorários de consulta",
-        clientName: "Carla Souza",
-        description: "Honorários de consulta",
-    },
-];
+
 
 // opções de situação
 const statusLabels: Record<FinancialLaunch["status"], string> = {
@@ -48,20 +39,24 @@ const statusLabels: Record<FinancialLaunch["status"], string> = {
     partial: "Parcial",
     paid: "Pago",
     cancelled: "Cancelado",
+    overdue: "Atrasado",
 };
 
 export default function LaunchEditModal({
     launch,
     onClose,
     onSave,
+    lookups,
+    error,
+    saving,
 }: LaunchEditModalProps) {
 
     const [formData, setFormData] = useState<EditFinancialLaunchData>({
         type: launch.type,
         category: launch.category,
         relatedContract: launch.relatedContract ?? "",
-        plannedAmount: String(launch.plannedAmount),
-        date: launch.date,
+        plannedAmount: displayAmount(launch.plannedAmount),
+        date: maskDate(launch.date),
         originDestination: launch.originDestination,
         installmentNumber: launch.installmentNumber ?? "",
         description: launch.description,
@@ -75,10 +70,10 @@ export default function LaunchEditModal({
     const contractDropdownRef = useRef<HTMLDivElement>(null);
 
     // categorias tipo de movimentação
-    const availableCategories = MOCK_CATEGORIES[formData.type];
+    const availableCategories = categoriesFor(lookups, formData.type, launch.category);
 
     // contratação selecionada
-    const selectedContract = MOCK_CONTRACTS.find(
+    const selectedContract = lookups.contracts.find(
         (contract) => contract.value === formData.relatedContract
     );
 
@@ -165,8 +160,8 @@ export default function LaunchEditModal({
             type: formData.type,
             category: formData.category,
             relatedContract: formData.relatedContract,
-            plannedAmount: Number(formData.plannedAmount),
-            date: formData.date,
+            plannedAmount: amountForApi(formData.plannedAmount),
+            date: dateForApi(formData.date),
             originDestination: formData.originDestination.trim(),
             installmentNumber: formData.installmentNumber,
             description: formData.description.trim(),
@@ -406,7 +401,7 @@ export default function LaunchEditModal({
                                         role="menu"
                                         aria-label="Contratações disponíveis"
                                     >
-                                        {MOCK_CONTRACTS.map((contract) => {
+                                        {lookups.contracts.map((contract) => {
                                             const isSelected =
                                                 formData.relatedContract === contract.value;
 
@@ -459,14 +454,13 @@ export default function LaunchEditModal({
 
                                 <input
                                     id="financial-edit-value"
-                                    type="number"
-                                    min="0.01"
-                                    step="0.01"
+                                    type="text"
+                                    inputMode="numeric"
                                     value={formData.plannedAmount}
                                     onChange={(event) =>
                                         handleChange(
                                             "plannedAmount",
-                                            event.target.value
+                                            maskAmount(event.target.value, formData.plannedAmount)
                                         )
                                     }
                                     placeholder="0,00"
@@ -486,9 +480,11 @@ export default function LaunchEditModal({
                                 type="text"
                                 inputMode="numeric"
                                 value={formData.date}
-                                onChange={(event) =>
-                                    handleChange("date", event.target.value)
-                                }
+                                onChange={(event) => {
+                                    const date = maskDate(event.target.value);
+                                    event.currentTarget.setCustomValidity(invalidDate(date) ? "Informe uma data válida." : "");
+                                    handleChange("date", date);
+                                }}
                                 placeholder="dd/mm/aaaa"
                                 pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}"
                                 maxLength={10}
@@ -528,13 +524,8 @@ export default function LaunchEditModal({
                                 type="number"
                                 min="1"
                                 value={formData.installmentNumber}
-                                onChange={(event) =>
-                                    handleChange(
-                                        "installmentNumber",
-                                        event.target.value
-                                    )
-                                }
-                                placeholder="Ex.: 1"
+                                readOnly
+                                title="Número gerado pelo parcelamento"
                             />
                         </div>
 
@@ -576,7 +567,7 @@ export default function LaunchEditModal({
                         </button>
 
                         <button
-                            type="submit"
+                            type="submit" disabled={saving}
                             className="financial-edit-save"
                         >
                             Salvar alterações
@@ -584,6 +575,7 @@ export default function LaunchEditModal({
 
                     </div>
 
+                    {error && <p role="alert">{error}</p>}
                 </form>
 
             </section>

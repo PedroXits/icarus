@@ -3,6 +3,7 @@ package br.com.icarus.icarus.controller;
 
 import br.com.icarus.icarus.dto.request.AlterarSenhaRequest;
 import br.com.icarus.icarus.service.UsuarioService;
+import br.com.icarus.icarus.dto.response.UsuarioResponse;
 
 import jakarta.validation.Valid;
 
@@ -18,6 +19,11 @@ public class ContaController {
 
     public ContaController(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
+    }
+
+    @GetMapping
+    public UsuarioResponse consultarMinhaConta() {
+        return usuarioService.minhaConta();
     }
 
     // ALTERAR A PRÓPRIA SENHA

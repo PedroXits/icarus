@@ -1,3 +1,4 @@
+import { formatCpf, formatPhone } from "./formatClientFields";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { X, Phone, Mail } from "lucide-react";
 
@@ -12,6 +13,8 @@ type NewClientData = Pick<
 >;
 
 interface NewClientModalProps {
+    serverError: string;
+    saving: boolean;
     onClose: () => void;
     onSave: (newClient: Omit<Client, "id">) => void;
 }
@@ -19,6 +22,8 @@ interface NewClientModalProps {
 export default function NewClientModal({
     onClose,
     onSave,
+    serverError,
+    saving,
 }: NewClientModalProps) {
 
     // guarda os dados preenchidos no form
@@ -138,9 +143,10 @@ export default function NewClientModal({
                                 <input
                                     id="client-create-cpf"
                                     type="text"
-                                    value={formData.cpf}
+                                    inputMode="numeric"
+                                    value={formatCpf(formData.cpf)}
                                     onChange={(event) =>
-                                        handleChange("cpf", event.target.value)
+                                        handleChange("cpf", formatCpf(event.target.value))
                                     }
                                     placeholder="000.000.000-00"
                                     required
@@ -158,9 +164,9 @@ export default function NewClientModal({
                                     <input
                                         id="client-create-phone"
                                         type="tel"
-                                        value={formData.phone}
+                                        value={formatPhone(formData.phone)}
                                         onChange={(event) =>
-                                            handleChange("phone", event.target.value)
+                                            handleChange("phone", formatPhone(event.target.value))
                                         }
                                         placeholder="(00) 00000-0000"
                                         required
@@ -195,6 +201,7 @@ export default function NewClientModal({
                     {/* situação do cliente (ativo ou inativo) */}
                     <div className="client-create-section">
                         <h3>Situação do cliente</h3>
+
 
                         <div className="client-create-status-options">
 
@@ -271,13 +278,14 @@ export default function NewClientModal({
                         </button>
 
                         <button
-                            type="submit"
+                            type="submit" disabled={saving}
                             className="client-create-save"
                         >
                             Cadastrar cliente
                         </button>
                     </div>
 
+                    {serverError && <p role="alert">{serverError}</p>}
                 </form>
 
             </section>

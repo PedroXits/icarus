@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { login } from "../../services/authService";
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 
@@ -15,7 +17,11 @@ export default function Login() {
     const [emailError, setEmailError] = useState("");
     const [senhaError, setSenhaError] = useState("");
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    const navigate = useNavigate();
+    const [pending, setPending] = useState(false);
+    const [loginError, setLoginError] = useState("");
+
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
         const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -35,11 +41,17 @@ export default function Login() {
             return;
         }
 
-        console.log({
-            email,
-            senha,
-            lembrar,
-        });
+        if (pending) return;
+        setPending(true);
+        setLoginError("");
+        try {
+            await login(email.trim(), senha, lembrar);
+            navigate("/dashboard", { replace: true });
+        } catch (error) {
+            setLoginError(error instanceof Error ? error.message : "Falha ao entrar.");
+        } finally {
+            setPending(false);
+        }
     }
 
     return (
@@ -193,8 +205,9 @@ export default function Login() {
                         </div>
 
                         {/* botão de entrar */}
-                        <button type="submit" className="login-button">
-                            Entrar
+                        {loginError && <p className="login-field-error" role="alert">{loginError}</p>}
+                        <button type="submit" className="login-button" disabled={pending}>
+                            {pending ? "Entrando…" : "Entrar"}
                         </button>
                     </form>
 
